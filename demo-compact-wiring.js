@@ -5,7 +5,14 @@
  const style=document.createElement('style');
  style.textContent=`
  #ft-control-center.demo-compact-map .ft-cc-diagram{box-sizing:border-box!important;padding:18px 34px!important;gap:30px!important}
- #ft-control-center.demo-compact-map #ports.ft-cc-ports-integrated{margin-top:42px!important}
+ #ft-control-center.ftp-interactive-dashboard.demo-compact-map.ftp-stack-map .ft-cc-branches{display:flex!important;flex-direction:column!important;gap:12px!important;align-items:stretch!important}
+ #ft-control-center.demo-compact-map #ft-pro-control-wifi-settings{order:0!important}
+ #ft-control-center.demo-compact-map .ftp-radio-24{order:1!important}
+ #ft-control-center.demo-compact-map .ftp-radio-5{order:2!important}
+ #ft-control-center.demo-compact-map #ft-pro-control-tools{order:3!important}
+ #ft-control-center.demo-compact-map #ft-pro-control-traffic{order:4!important}
+ #ft-control-center.demo-compact-map .ftp-map-lan-branch{order:5!important}
+ #ft-control-center.demo-compact-map #ports.ft-cc-ports-integrated{margin-top:58px!important}
  #ft-control-center.demo-compact-map #ft-pro-map-wiring,#ft-control-center.demo-compact-map #ft-speed-wires,#ft-control-center.demo-compact-map #ft-lan-port-wiring,#ft-control-center.demo-compact-map #ft-cc-lan-port-link{display:none!important}
  #ft-control-center #demo-compact-wires{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;pointer-events:none!important;overflow:hidden!important;z-index:2;display:none}
  #ft-control-center.demo-compact-map #demo-compact-wires{display:block!important}
@@ -14,7 +21,46 @@
  document.head.appendChild(style);
  let svg=null,last='',queued=false,observed=null;
  const round=n=>Math.round(n*10)/10;
- function route(start,end,blocks,W,H,used){
+ const overlap=(a,b,c,d)=>Math.min(Math.max(a,b),Math.max(c,d))-Math.max(Math.min(a,b),Math.min(c,d));
+ // Parallel lines may not share a lane; perpendicular crossings are penalized.
+ function conflicts(a,b,used,gap=5){
+  const horizontal=a.y===b.y;let cross=0;
+  for(const s of used){const h=s.a.y===s.b.y;
+   if(h===horizontal){
+    const dist=h?Math.abs(a.y-s.a.y):Math.abs(a.x-s.a.x);
+    const shared=h?overlap(a.x,b.x,s.a.x,s.b.x):overlap(a.y,b.y,s.a.y,s.b.y);
+    if(shared>.1&&dist<gap)return {blocked:true,cross:0};
+   }else{
+    const x=horizontal?s.a.x:a.x,y=horizontal?a.y:s.a.y;
+    if(x>=Math.min(horizontal?a.x:s.a.x,horizontal?b.x:s.b.x)-.1&&x<=Math.max(horizontal?a.x:s.a.x,horizontal?b.x:s.b.x)+.1&&y>=Math.min(horizontal?s.a.y:a.y,horizontal?s.b.y:b.y)-.1&&y<=Math.max(horizontal?s.a.y:a.y,horizontal?s.b.y:b.y)+.1)cross++;
+   }
+  }
+  return {blocked:false,cross};
+ }
+ // Show a small break in the later line wherever a crossing is unavoidable,
+ // so two unrelated networks cannot look like one connection.
+ function disjointPath(points,prior){
+  let d=[];
+  for(let i=1;i<points.length;i++){
+   const a=points[i-1],b=points[i],h=a.y===b.y;
+   const lo=Math.min(h?a.x:a.y,h?b.x:b.y),hi=Math.max(h?a.x:a.y,h?b.x:b.y),fixed=h?a.y:a.x;
+   if(hi-lo<.1)continue;
+   const holes=[];
+   for(const t of prior){
+    const th=t.a.y===t.b.y;if(h===th)continue;
+    const at=h?t.a.x:t.a.y;
+    if(at<lo-.1||at>hi+.1||fixed<Math.min(h?t.a.y:t.a.x,h?t.b.y:t.b.x)-.1||fixed>Math.max(h?t.a.y:t.a.x,h?t.b.y:t.b.x)+.1)continue;
+    holes.push([Math.max(lo,at-4),Math.min(hi,at+4)]);
+   }
+   holes.sort((u,v)=>u[0]-v[0]);
+   const point=n=>h?n+' '+fixed:fixed+' '+n;
+   let cursor=lo;
+   for(const [x,y] of holes){if(x>cursor+.1)d.push('M'+point(cursor)+' L'+point(x));cursor=Math.max(cursor,y)}
+   if(hi>cursor+.1)d.push('M'+point(cursor)+' L'+point(hi));
+  }
+  return d.join(' ');
+ }
+ function route(start,end,blocks,W,H,used,gap=5){
   const pad=4,edge=3;
   const ob=blocks.map(r=>({l:r.l-pad,r:r.r+pad,t:r.t-pad,b:r.b+pad}));
   const between=(v,a,b)=>v>a+.1&&v<b-.1;
@@ -25,15 +71,23 @@
   // the short leads from an edge to its exterior anchor may enter them.
   function leads(r){
    const others=blocks.filter(b=>b!==r);
-   let x=round((r.l+r.r)/2),y=round((r.t+r.b)/2);
-   const options=[[{x:r.l,y},{x:round(r.l-pad-1),y}],[{x:r.r,y},{x:round(r.r+pad+1),y}],[{x,y:r.t},{x,y:round(r.t-pad-1)}],[{x,y:r.b},{x,y:round(r.b+pad+1)}]];
-   return options.filter(([a,b])=>b.x>=edge&&b.x<=W-edge&&b.y>=edge&&b.y<=H-edge&&!others.some(r=>a.x===b.x?between(a.x,r.l-1,r.r+1)&&Math.max(a.y,b.y)>r.t&&Math.min(a.y,b.y)<r.b:between(a.y,r.t-1,r.b+1)&&Math.max(a.x,b.x)>r.l&&Math.min(a.x,b.x)<r.r));
+   const options=[];
+   for(const f of [.15,.3,.5,.7,.85]){
+    const x=round(r.l+(r.r-r.l)*f),y=round(r.t+(r.b-r.t)*f);
+    options.push([{x:r.l,y},{x:round(r.l-pad-1),y}],[{x:r.r,y},{x:round(r.r+pad+1),y}],[{x,y:r.t},{x,y:round(r.t-pad-1)}],[{x,y:r.b},{x,y:round(r.b+pad+1)}]);
+   }
+   return options.filter(([a,b])=>b.x>=edge&&b.x<=W-edge&&b.y>=edge&&b.y<=H-edge&&!conflicts(a,b,used,gap).blocked&&!others.some(r=>a.x===b.x?between(a.x,r.l-1,r.r+1)&&Math.max(a.y,b.y)>r.t&&Math.min(a.y,b.y)<r.b:between(a.y,r.t-1,r.b+1)&&Math.max(a.x,b.x)>r.l&&Math.min(a.x,b.x)<r.r));
   }
   const starts=leads(start),ends=leads(end);
   if(!starts.length||!ends.length)return [];
   const xs=new Set([edge,round(W-edge)]),ys=new Set([edge,round(H-edge)]);
   for(const r of ob){for(const x of [r.l-1,r.r+1])if(x>=edge&&x<=W-edge)xs.add(round(x));for(const y of [r.t-1,r.b+1])if(y>=edge&&y<=H-edge)ys.add(round(y));}
   for(const [,p] of starts.concat(ends)){xs.add(p.x);ys.add(p.y)}
+  // Reserve adjacent tracks beside existing segments instead of reusing them.
+  for(const t of used){
+   if(t.a.x===t.b.x){for(const x of [t.a.x-gap-1,t.a.x+gap+1])if(x>=edge&&x<=W-edge)xs.add(round(x))}
+   else{for(const y of [t.a.y-gap-1,t.a.y+gap+1])if(y>=edge&&y<=H-edge)ys.add(round(y))}
+  }
   const X=[...xs].sort((a,b)=>a-b),Y=[...ys].sort((a,b)=>a-b),nx=X.length,ny=Y.length;
   const ix=new Map(X.map((v,i)=>[v,i])),iy=new Map(Y.map((v,i)=>[v,i]));
   const key=p=>iy.get(p.y)*nx+ix.get(p.x),pos=k=>({x:X[k%nx],y:Y[Math.floor(k/nx)]});
@@ -56,9 +110,8 @@
     if(j<0||!valid[j])continue;
     const b=pos(j);if(!clear(a,b))continue;
     const len=Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
-    // Discourage exactly shared segments, without ever cutting across a card.
-    const reuse=used.some(s=>d===1&&s.a.y===s.b.y&&s.a.y===a.y&&Math.min(a.x,b.x)<Math.max(s.a.x,s.b.x)&&Math.max(a.x,b.x)>Math.min(s.a.x,s.b.x)||d===2&&s.a.x===s.b.x&&s.a.x===a.x&&Math.min(a.y,b.y)<Math.max(s.a.y,s.b.y)&&Math.max(a.y,b.y)>Math.min(s.a.y,s.b.y));
-    const cost=c+len+(dir&&dir!==d?12:0)+(reuse?len*.7:0),next=j*3+d;
+    const collision=conflicts(a,b,used,gap);if(collision.blocked)continue;
+    const cost=c+len+(dir&&dir!==d?16:0)+collision.cross*140,next=j*3+d;
     if(cost<dist[next]){dist[next]=cost;prev[next]=state;push(next,cost)}
    }
   }
@@ -99,9 +152,9 @@
   svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.replaceChildren();
   const blocks=[...boxes.values()],used=[];
   const edges=[['wan','router','#75d8a1'],['router','wifi0','#c7d7e5'],['router','wifi1','#c7d7e5'],['router','lan','#8bcaec'],['router','nas','#bb9bdc',1],['router','system','#9bb9db',1],['router','logs','#9bb9db',1],['router','security','#e59a7a',1],['router','tools','#dbba7a',1],['router','traffic','#d9bd6c',1],['router','network','#8cdbd7',1],['network','device-list','#8cdbd7',1],['network','ddns','#8cdbd7',1],['wan','web','#9bb9db',1],['lan','vpn','#8bcaec'],['vpn','vpn-settings','#9bb9db',1],['wifi1','wifi-settings','#9bb9db',1]];
-  for(let i=0;i<5;i++)if(speeds[i]>0)edges.push([i===0?'wan':'lan','port'+i,speeds[i]===10?'#f5d451':speeds[i]===100?'#66e58e':'#68b8ff']);
-  for(const [a,b,color,dashed] of edges){const start=boxes.get(a),end=boxes.get(b);if(!start||!end)continue;const points=route(start,end,blocks,W,H,used);if(points.length<2)continue;
-   const path=document.createElementNS(NS,'path');path.setAttribute('d',points.map((p,i)=>(i?'L':'M')+p.x+' '+p.y).join(' '));path.setAttribute('fill','none');path.setAttribute('stroke',color);path.setAttribute('stroke-width','2');path.setAttribute('stroke-linejoin','round');path.setAttribute('stroke-linecap','round');if(dashed)path.setAttribute('stroke-dasharray','5 3');svg.appendChild(path);
+  const physical=[];for(let i=0;i<5;i++)if(speeds[i]>0)physical.push([i===0?'wan':'lan','port'+i,speeds[i]===10?'#f5d451':speeds[i]===100?'#66e58e':'#68b8ff']);
+  for(const [a,b,color,dashed] of physical.concat(edges)){const start=boxes.get(a),end=boxes.get(b);if(!start||!end)continue;const prior=used.slice();let points=route(start,end,blocks,W,H,used);if(points.length<2)points=route(start,end,blocks,W,H,used,3);if(points.length<2)continue;
+   const path=document.createElementNS(NS,'path');path.setAttribute('d',disjointPath(points,prior));path.setAttribute('data-link',a+'-'+b);path.setAttribute('fill','none');path.setAttribute('stroke',color);path.setAttribute('stroke-width','2');path.setAttribute('stroke-linejoin','round');path.setAttribute('stroke-linecap','round');if(dashed)path.setAttribute('stroke-dasharray','5 3');svg.appendChild(path);
   }
   if(observed!==map&&window.ResizeObserver){observed=map;new ResizeObserver(schedule).observe(map)}
  }
