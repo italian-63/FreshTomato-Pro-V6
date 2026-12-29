@@ -1,0 +1,32 @@
+#demo-ribbon{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:9px 14px;margin:0 0 12px;color:#c5e1f3;background:#152733;border:1px solid #5b8299;border-left:4px solid #74caff;border-radius:4px;font:13px/1.5 "Segoe UI",Arial,sans-serif}
+#demo-ribbon strong{color:#a6e2ff;letter-spacing:.04em}
+#demo-ribbon button{min-height:25px;padding:3px 9px!important;font-size:12px}
+#demo-toast{position:fixed;bottom:24px;right:24px;max-width:90vw;padding:15px 20px;background:#1a3e50;border:1px solid #82c9ec;color:#ebf9ff;box-shadow:0 4px 24px #0009;border-radius:7px;z-index:99999;font:14px/1.5 "Segoe UI",Arial,sans-serif}
+#demo-toast[hidden]{display:none}
+#demo-fallback{margin-top:12px;padding:12px;border:1px solid #8e7849;background:#3e372a;color:#fff4d8;border-radius:5px}
+
+/* Contextual navigation only; no category rail. */
+#navi .ftp-demo-category,#demo-advanced-nav .demo-advanced-tabs{display:none!important}
+#demo-advanced-nav{order:4;flex:0 0 100%;width:100%;padding:6px 0 2px}
+#demo-advanced-nav[hidden]{display:none!important}
+#demo-advanced-nav .demo-advanced-links{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#demo-advanced-nav .demo-advanced-links a{display:inline-flex!important;padding:5px 10px;color:var(--ftp-text)!important;background:var(--ftp-panel2);border:1px solid var(--ftp-border);border-radius:4px;text-decoration:none}
+#demo-advanced-nav .demo-advanced-links a:hover,#demo-advanced-nav .demo-advanced-links a[aria-current=page]{background:var(--ftp-active);border-color:var(--ftp-accent)}
+html[data-ft-demo-page="status-overview.html"] #navi #ftp-demo-submenu,html[data-ft-demo-page="status-overview.html"] #demo-advanced-nav{display:none!important}
+
+/* Original responsive arrangement: one line when there is room,
+   with natural wrapping on smaller screens. Preserve button styles. */
+#header > .title,#header > .version{order:0!important}
+#header > .version{margin-right:auto!important}
+#header > #ft-pro-toolbar{order:1!important;flex:0 1 auto}
+#header > #ident{order:2!important;margin-left:auto!important}
+#header > a.sys-btn,#header > a.ft-system-link{order:3!important}
+@media(max-width:650px){#header > #ft-pro-toolbar{flex:1 1 100%;justify-content:flex-start}}
+
+/* Simulated service controls live in the existing demo banner, not the native menus. */
+.demo-service-controls{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center;margin-left:auto}
+.demo-service-controls button{border:1px solid var(--ftp-border)!important;border-radius:4px;padding:4px 10px!important;cursor:pointer;white-space:nowrap;color:var(--ftp-text)!important;background:var(--ftp-well)!important}
+.demo-service-controls button[data-active="true"]{border-color:#65c993!important;color:#9be8ba!important}
+.demo-service-controls button[data-active="false"]{border-color:#ae8180!important;color:#e3a8a3!important}
+#ft-pro-control-ddns.demo-ddns-on small{color:#8ae4a6!important}
+#ft-pro-control-ddns.demo-ddns-off small{color:#e2a4a0!important}

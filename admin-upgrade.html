@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html data-ft-demo-page="admin-upgrade.html" lang="en-GB">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' data:; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'self'; frame-src 'self'; font-src 'self' data:">
+<meta http-equiv="content-type" content="text/html;charset=utf-8">
+<meta name="robots" content="noindex,nofollow">
+<title>[FreshTomato] Admin: Upgrade</title>
+<link rel="stylesheet" type="text/css" href="tomato.css">
+<script src="demo-data.js?v=10"></script><link rel="stylesheet" href="italian63.css"><link rel="stylesheet" href="demo.css?v=10">
+<script src="tomato.js?v=10"></script>
+<script src="demo-bridge.js?v=10"></script><script src="italian63.js?v=10"></script>
+<script>
+/* fictional NVRAM supplied by demo-data.js */
+var sysinfo={"flashsize": 128, "cpuclk": "1000 MHz (dual", "cputemp": 61, "systemtype": "Broadcom BCM4709", "cfeversion": "CFE 1.0.2", "loads": [18350, 11800, 9000], "uptime_s": "2 days, 04:32:18", "jiffies": "12000 1500 2200 84000", "wlsense": "eth1: 48°C / eth2: 52°C", "totalram": 268435456, "totalfreeram": 166723584, "totalswap": 0, "freeswap": 0};
+var cmdresult = '';
+var xob = null;
+var currentFilename = '';
+function clock() {
+var t = ((new Date()).getTime() - startTime) / 1000;
+elem.setInnerHTML('afu-time', Math.floor(t / 60)+':'+Number(Math.floor(t % 60)).pad(2));
+}
+function displayFilename() {
+var afu_fname = E('afu-fname');
+currentFilename = cmdresult || '';
+if (currentFilename) {
+elem.setInnerHTML(afu_fname, escapeText(currentFilename));
+afu_fname.style.display = 'inline';
+}
+else
+afu_fname.style.display = 'none';
+cmdresult = '';
+updateFilenameDiff();
+}
+function fetchFilename() {
+if (xob)
+return;
+xob = new XmlHttp();
+xob.onCompleted = function(text, xml) {
+cmdresult = decodeText(text);
+displayFilename();
+xob = null;
+}
+xob.onError = function(x) {
+xob = null;
+}
+var c = 'ls -1 /rom/filename 2>/dev/null | head -n1';
+xob.post('shell.cgi', 'action=execute&command='+escapeCGI(c.replace(/\r/g, '')));
+}
+function updateFilenameDiff() {
+var selected = E('afu-selected-fname');
+var file = E('afu-file').value;
+var name = file ? file.replace(/^.*[\\\/]/, '') : '';
+if (!name) {
+selected.innerHTML = '';
+return;
+}
+if (!currentFilename) {
+selected.innerHTML = escapeText(name);
+return;
+}
+var a = name.toLowerCase();
+var b = currentFilename.toLowerCase();
+var html = '';
+var i;
+for (i = 0; i < name.length; i++) {
+var ch = name.charAt(i);
+if (i >= b.length || a.charAt(i) != b.charAt(i))
+html += '<span class="afu-diff">'+escapeText(ch)+'<\/span>';
+else
+html += escapeText(ch);
+}
+selected.innerHTML = html;
+}
+function upgrade() {
+var name;
+var i;
+var fom = document.form_upgrade;
+var ext;
+name = fixFile(fom.file.value);
+if (name.search(/\.(bin|trx|chk)$/i) == -1) {
+alert('Expecting a ".bin" or ".trx" file');
+return;
+}
+if (!confirm('Are you sure you want to upgrade using '+name+'?'))
+return;
+E('afu-upgrade-button').disabled = 1;
+elem.display('afu-input', 0);
+E('content').style.verticalAlign = 'middle';
+elem.display('afu-progress', 1);
+elem.display('navi', 0)
+elem.display('ident', 0)
+startTime = (new Date()).getTime();
+setInterval('clock()', 800);
+fom.action += '?_reset='+(E('f_reset').checked ? 1 : 0);
+form.addIdAction(fom);
+fom.submit();
+}
+function earlyInit() {
+E('upgradenotice').style.display = (nvram.remote_upgrade == 1 ? 'none' : 'block');
+E('afu-size').innerHTML = scaleSize(sysinfo.totalfreeram)+'&nbsp; <small>(approx. file size that can be buffered in RAM)<\/small>';
+if (nvram.jffs2_on != 0 && nvram.jffs2_auto_unmount == 0) {
+E('afu-warn').style.display = 'block';
+E('afu-input').style.display = 'none';
+}
+insOvl();
+fetchFilename();
+}
+</script>
+</head>
+<body>
+<table id="container">
+<tr><td colspan="2" id="header">
+<div class="title"><a href="status-overview.html">FreshTomato</a></div>
+<div class="version">Version 2026.6 on NETGEAR R7000<span class="blinking bl2"><script>var anonupdate={"update": "no"}; anon_update()</script>&nbsp;</span></div>
+</td></tr>
+<tr id="body"><td id="navi"><script>navi()</script></td>
+<td id="content">
+<div id="ident">FreshTomato | <script>wikiLink();</script></div>
+<div id="afu-input">
+<div class="section-title">Upgrade Firmware</div>
+<div class="section">
+<div class="fields" id="upgradenotice" style="display:none"><div class="about"><b>Note: Remote upgrade is disabled. You can enable it (not recommended) <a href="admin-access.html">here</a>.</b></div></div>
+<div>
+<form name="form_upgrade" method="post" action="upgrade.cgi" enctype="multipart/form-data">
+<script>
+createFieldTable('', [ { title: 'Current Version:',text: '2026.6' },
+{ title: 'Free RAM:',text: '<span id="afu-size"></span>' },
+null,
+{ title: 'Erase NVRAM',text: '<input type="checkbox" id="f_reset"> <small>Restore firmware default settings as part of the upgrade<\/small>' },
+null,
+{ title: '&nbsp;',text: 'Select a <a href="https://freshtomato.org/downloads/"> valid firmware<\/a> to install (.trx or .bin):' },
+{ title: 'Current File:',text: '<span id="afu-fname" class="disabled"><\/span>' },
+{ title: 'Upgrade File:',text: '<div id="afu-selected-fname"><\/div>'+filePicker('afu-file', 'file', '', 'updateFilenameDiff()') },
+{ title: '&nbsp;',text: '<input type="button" id="afu-upgrade-button" value="🛠️ Upgrade" onclick="upgrade()">' }
+]);
+</script>
+</form>
+</div>
+</div>
+</div>
+<div class="note-warning" id="afu-warn">
+<b>Upgrading firmware with JFFS enabled is not possible. You might now:</b><br><br>
+- <a href="admin-jffs2.html">Manually unmount the JFFS partition</a> first before re-attempting the upgrade<br><br>
+- <a href="admin-access.html">Enable the Unmount JFFS during upgrade</a> option<br><br>
+In either cases make sure you have a backup of the content as, due to the operation performed, it is not guaranteed the content of JFFS will be preserved.
+</div>
+<div id="afu-progress" style="display:none;margin:auto">
+<img src="spin.svg" alt="" style="vertical-align:baseline"> &nbsp;<span id="afu-time">0:00</span><br>
+Please wait while the firmware is uploaded &amp; flashed.<br>
+<b>Warning:</b> Do not interrupt this browser or the router!<br>
+</div>
+<div id="footer">
+&nbsp;
+</div>
+</td></tr>
+</table>
+<script>earlyInit();</script>
+<script src="demo-nav-data.js?v=10"></script><script src="demo-finish.js?v=10"></script></body>
+</html>
