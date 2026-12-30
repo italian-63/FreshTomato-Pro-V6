@@ -1,0 +1,9 @@
+#demo-ribbon{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:9px 14px;margin:0 0 12px;color:#c5e1f3;background:#152733;border:1px solid #5b8299;border-left:4px solid #74caff;border-radius:4px;font:13px/1.5 "Segoe UI",Arial,sans-serif}
+#demo-ribbon strong{color:#a6e2ff;letter-spacing:.04em}
+#demo-ribbon button{min-height:25px;padding:3px 9px!important;font-size:12px}
+#demo-toast{position:fixed;bottom:24px;right:24px;max-width:90vw;padding:15px 20px;background:#1a3e50;border:1px solid #82c9ec;color:#ebf9ff;box-shadow:0 4px 24px #0009;border-radius:7px;z-index:99999;font:14px/1.5 "Segoe UI",Arial,sans-serif}
+#demo-toast[hidden]{display:none}
+#demo-fallback{margin-top:12px;padding:12px;border:1px solid #8e7849;background:#3e372a;color:#fff4d8;border-radius:5px}
+/* Only the sandbox notices are shared with the classic, unmodified themes. */
+#demo-ribbon a{color:#c5e1f3!important;background:transparent!important;text-decoration:underline}
+#demo-ribbon button{cursor:pointer;color:#153342;background:#e5f3fd;border:1px solid #6b91a6}

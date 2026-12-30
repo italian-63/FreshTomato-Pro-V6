@@ -7,9 +7,9 @@
 <meta name="robots" content="noindex,nofollow">
 <title>[FreshTomato] Admin: Buttons</title>
 <link rel="stylesheet" type="text/css" href="tomato.css?r=e487fad">
-<script src="demo-data.js?v=18"></script><link rel="stylesheet" href="italian63-overview.css?v=15">
+<script src="demo-data.js?v=21"></script><script src="demo-theme.js?v=21" data-pro-style="italian63-overview.css?v=15"></script>
 <script src="tomato.js?v=10"></script>
-<script src="demo-bridge.js?v=18"></script><script src="italian63.js?v=20"></script>
+<script src="demo-bridge.js?v=21"></script><script>window.FTDemoTheme.proScript("italian63.js?v=20");</script>
 <script>
 /* fictional NVRAM supplied by demo-data.js */
 // Virtual hardware controls, not a declaration of physical router support.
@@ -39,7 +39,7 @@ insOvl();
 </script>
 <script>
 /* Demo-only proportional layout for Buttons/LED; no topology changes. */
-(function(){var queued=false;function fit(){queued=false;if(!document.body)return;var available=document.documentElement.clientWidth;if(!available)return;var width=Math.max(1532,available);document.body.style.width=width+'px';document.body.style.zoom=String(available/width);}function schedule(){if(!queued){queued=true;requestAnimationFrame(fit);}}window.addEventListener('resize',schedule);window.addEventListener('pageshow',schedule);window.ftDemoAdminFit=fit;document.addEventListener('DOMContentLoaded',function(){fit();if(window.ResizeObserver){new ResizeObserver(schedule).observe(document.documentElement);}});})();
+(function(){if(!window.FTDemoTheme.pro){window.ftDemoAdminFit=function(){};return;}var queued=false;function fit(){queued=false;if(!document.body)return;var available=document.documentElement.clientWidth;if(!available)return;var width=Math.max(1532,available);document.body.style.width=width+'px';document.body.style.zoom=String(available/width);}function schedule(){if(!queued){queued=true;requestAnimationFrame(fit);}}window.addEventListener('resize',schedule);window.addEventListener('pageshow',schedule);window.ftDemoAdminFit=fit;document.addEventListener('DOMContentLoaded',function(){fit();if(window.ResizeObserver){new ResizeObserver(schedule).observe(document.documentElement);}});})();
 </script>
 </head>
 <body><script>window.ftDemoAdminFit();</script>
@@ -114,5 +114,5 @@ createFieldTable('', [
 </table>
 </form>
 <script>earlyInit()</script>
-<script src="demo-nav-data.js?v=10"></script><script src="demo-finish.js?v=18"></script></body>
+<script src="demo-nav-data.js?v=10"></script><script src="demo-finish.js?v=21"></script></body>
 </html>

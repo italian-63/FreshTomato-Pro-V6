@@ -7,11 +7,11 @@
 <meta name="robots" content="noindex,nofollow">
 <title>[FreshTomato] Admin: Access</title>
 <link rel="stylesheet" type="text/css" href="tomato.css?r=e487fad">
-<script src="demo-data.js?v=18"></script>
-<link rel="stylesheet" type="text/css" href="italian63-overview.css?v=15" id="guicss">
+<script src="demo-data.js?v=21"></script>
+<script src="demo-theme.js?v=21" data-pro-style="italian63-overview.css?v=15" data-gui-id="1"></script>
 <script src="isup-runtime.js?v=10&amp;_http_id=DEMO_ONLY"></script>
 <script src="tomato.js?v=10"></script>
-<script src="demo-bridge.js?v=18"></script><script src="italian63.js?v=20"></script>
+<script src="demo-bridge.js?v=21"></script><script>window.FTDemoTheme.proScript("italian63.js?v=20");</script>
 <script>
 /* fictional NVRAM supplied by demo-data.js */
 var cprefix = 'admin_access';
@@ -76,22 +76,10 @@ var q = nvram.ttb_loc;
 elem.display(PR('_ttb_loc'), o);
 var r = nvram.ttb_url;
 elem.display(PR('_ttb_url'), o);
-try {
-a = E('_web_css').value;
-if (a == 'online') {
-E('guicss').href = 'ext/'+p+'.css';
-nvram.web_css = a;
-nvram.ttb_loc = q;
-nvram.ttb_url = r;
-}
-else {
-if (a != nvram.web_css) {
-E('guicss').href = a == 'italian63' ? 'italian63-overview.css?v=15' : a+'.css';
-nvram.web_css = a;
-}
-}
-}
-catch (ex) {
+// Only Save applies a new UI theme. Do not mix styles with the running GUI.
+if (focused && focused.id === '_web_css' && !window.FTDemoTheme.valid(focused.value)) {
+  focused.value = window.FTDemoTheme.theme;
+  window.demoNotice?.('Custom and online themes are not available in this offline demo.');
 }
 var s = (E('_web_css').value.match(/at-/g))
 elem.display(PR('_f_web_adv_scripts'), s);
@@ -208,6 +196,19 @@ return 0;
 return 1;
 }
 function save() {
+  var selected=E('_web_css')?.value;
+  if (!window.FTDemoTheme.valid(selected)) {
+    window.demoNotice?.('Choose a locally available theme. Custom and online themes are disabled in this demo.');
+    return;
+  }
+  if (selected !== window.FTDemoTheme.theme) {
+    if (!window.FTDemoTheme.save(selected)) {
+      window.demoNotice?.('The browser does not allow saving the local theme preference.');
+      return;
+    }
+    location.replace('admin-access.html?ui='+encodeURIComponent(selected));
+    return;
+  }
   // Access settings and credentials are never persisted by the virtual demo.
   window.demoNotice?.('Operazione simulata — nessuna configurazione di accesso salvata.');
   var msg=E('footer-msg');if(msg){msg.textContent='Simulated (demo)';msg.style.display='inline';setTimeout(function(){msg.style.display='none';},2400);}
@@ -228,7 +229,7 @@ eventHandler();
 </script>
 <script>
 /* Demo-only proportional layout for Admin Access; no topology changes. */
-(function(){var queued=false;function fit(){queued=false;if(!document.body)return;var available=document.documentElement.clientWidth;if(!available)return;var width=Math.max(1532,available);document.body.style.width=width+'px';document.body.style.zoom=String(available/width);}function schedule(){if(!queued){queued=true;requestAnimationFrame(fit);}}window.addEventListener('resize',schedule);window.addEventListener('pageshow',schedule);window.ftDemoAdminFit=fit;document.addEventListener('DOMContentLoaded',function(){fit();if(window.ResizeObserver){new ResizeObserver(schedule).observe(document.documentElement);}});})();
+(function(){if(!window.FTDemoTheme.pro){window.ftDemoAdminFit=function(){};return;}var queued=false;function fit(){queued=false;if(!document.body)return;var available=document.documentElement.clientWidth;if(!available)return;var width=Math.max(1532,available);document.body.style.width=width+'px';document.body.style.zoom=String(available/width);}function schedule(){if(!queued){queued=true;requestAnimationFrame(fit);}}window.addEventListener('resize',schedule);window.addEventListener('pageshow',schedule);window.ftDemoAdminFit=fit;document.addEventListener('DOMContentLoaded',function(){fit();if(window.ResizeObserver){new ResizeObserver(schedule).observe(document.documentElement);}});})();
 </script>
 </head>
 <body onload="init()"><script>window.ftDemoAdminFit();</script>
@@ -321,10 +322,10 @@ options: [
 ['at-red','Advanced Red'],
 ['at-blue','Advanced Blue'],
 ['at-green','Advanced Green'],
-['ext/custom','Custom (ext/custom.css)'],
-['online','Online from TTB (TomatoThemeBase)']
+['ext/custom','Custom (not available in demo)'],
+['online','Online (not available in demo)']
 ],
-suffix: '&nbsp;<small id="web_css_warn" style="display:none">requires a modern browser<\/small>',
+suffix: '&nbsp;<small id="web_css_warn" style="display:none">requires a modern browser<\/small> · Select a theme, then press Save. Only the theme choice is saved.',
 value: nvram.web_css },
 { title: 'Dynamic BW/IPT/WL charts', indent: 2, name: 'f_web_adv_scripts', type: 'checkbox', suffix: '&nbsp;<small>JS based, supported only by modern browsers<\/small>', value: nvram.web_adv_scripts == 1 },
 { title: 'TTB theme name', indent: 2, name: 'ttb_css', type: 'text', maxlen: 25, size: 35, suffix: '&nbsp;<small>TTB theme <a href="https://freshtomato.org/tomatothemebase/wp-content/uploads/themes.txt" class="new_window">list<\/a> and full <a href="https://freshtomato.org/tomatothemebase/" class="new_window">gallery<\/a><\/small>', value: nvram.ttb_css },
@@ -419,5 +420,5 @@ These files are appended to the automatically generated configuration files resu
 </table>
 </form>
 <script>earlyInit();</script>
-<script src="demo-nav-data.js?v=10"></script><script src="demo-finish.js?v=18"></script></body>
+<script src="demo-nav-data.js?v=10"></script><script src="demo-finish.js?v=21"></script></body>
 </html>

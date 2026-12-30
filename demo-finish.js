@@ -1,5 +1,6 @@
 /* Demo-only compatibility for native overview and Basic/Advanced navigation. */
 (function(){
+ const pro=window.FTDemoTheme?.pro!==false;
  const groups=window.FT_DEMO_ADVANCED_GROUPS||[];
  let mode='basic',panel=null;
  const pagePath=window.FT_DEMO_PATH||location.pathname;
@@ -12,6 +13,7 @@
   try{const p=JSON.parse(localStorage.getItem('ft-pro-ui-prefs-v1')||'{}');p.mode=next;p.navDefault=2;localStorage.setItem('ft-pro-ui-prefs-v1',JSON.stringify(p));}catch(e){}
  }
  function drawPanel(){
+  if(!pro)return;
   const nav=id('navi');if(!nav||!groups.length)return;
   if(!panel){panel=document.createElement('div');panel.id='demo-advanced-nav';nav.appendChild(panel)}
   // Prefer the original contextual submenu. Use a single contextual fallback only if it is absent.
@@ -111,9 +113,10 @@
  }
  function ready(){
   const c=id('content');if(!c)return;
-  if(!id('demo-ribbon')){let ribbon=document.createElement('div');ribbon.id='demo-ribbon';ribbon.innerHTML='<span><strong>VIRTUAL DEMO · R18</strong> · Simulated R7000 · No connection to a real router</span><button type="button" id="demo-reset">Reset demo</button>';c.prepend(ribbon);id('demo-reset').onclick=()=>{for(let k of Object.keys(localStorage))if(k.startsWith('ft')||k.startsWith('ftp'))localStorage.removeItem(k);location.href="status-overview.html"}}
+  if(!id('demo-ribbon')){let ribbon=document.createElement('div');ribbon.id='demo-ribbon';ribbon.innerHTML='<span><strong>VIRTUAL DEMO · R21</strong> · Simulated R7000 · No connection to a real router</span><button type="button" id="demo-reset">Reset demo</button>';c.prepend(ribbon);id('demo-reset').onclick=()=>{for(let k of Object.keys(localStorage))if(k.startsWith('ft')||k.startsWith('ftp'))localStorage.removeItem(k);location.href="status-overview.html"}}
   if(!document.querySelector('#navi a')){let n=id('navi');if(n&&typeof navi==='function'){let old=window.W;window.W=s=>n.insertAdjacentHTML('beforeend',s);try{navi()}catch(e){}window.W=old}}
   setupServiceControls();
+  if(!pro){const ribbon=id('demo-ribbon');if(ribbon&&window.FT_DEMO_PAGE!=='admin-access.html'){const a=document.createElement('a');a.href='admin-access.html';a.textContent='Change theme';ribbon.insertBefore(a,id('demo-reset'));}}
   mode=getMode();
   drawPanel();
   // Re-run the real port encoder after the initial native page finishes.
