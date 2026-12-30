@@ -1,11 +1,47 @@
 # FreshTomato Pro V6 – Virtual Demo | Italian63
-Demo interattiva statica, revisione R10. Tutti i dati di rete sono simulati; nessun router reale viene contattato. Non immettere password o chiavi personali. Il link Speedtest apre Cloudflare solo su richiesta del visitatore.
-  
-## GitHub Pages
-Repository suggerito: `FreshTomato-Pro-V6` nell'account `italian-63`.
-Caricare tutti i file di questo archivio nella radice di un nuovo repository.
-Nelle impostazioni Pages, scegliere la pubblicazione dal branch main, cartella root.
-L'indirizzo previsto è https://italian-63.github.io/FreshTomato-Pro-V6/.
-Il file iniziale è index.html. Non occorre compilare o installare firmware.
-Per provare in locale, dalla cartella estratta eseguire `python3 -m http.server 8080 --bind 127.0.0.1` e aprire http://127.0.0.1:8080/.
-Alcune funzioni del firmware non sono simulate integralmente. VPN e DDNS sono simulati, LAN3 è a 10 Mbps Full Duplex.
+
+**Custom Interactive GUI – Revision R21**
+
+## Live Demo
+
+https://italian-63.github.io/FreshTomato-Pro-V6/
+
+An interactive virtual demonstration of the customized FreshTomato Pro V6 graphical user interface for the NETGEAR R7000.
+
+## Features
+
+- Interactive network topology dashboard
+- Basic and Advanced navigation modes
+- Pro color themes and native FreshTomato themes
+- Proportional dashboard scaling
+- Simulated VPN and DDNS services
+- Simulated WAN, DHCP, wireless and USB controls
+- Ethernet port status visualization
+- Simulated Reboot, Halt and Logout
+- Simulated System Logs
+
+## Simulation Notice
+
+All network data and router operations are simulated. No real router is contacted or configured.
+
+Do not enter personal passwords, credentials or private keys.
+
+Speedtest opens the external Cloudflare service only upon user request.
+
+Some original firmware functions are not fully simulated.
+
+## Credits and Attribution
+
+**Custom GUI designed and developed by Italian63 – 2026.**
+
+The official version of this virtual demo is maintained by Italian63.
+
+Based on the [FreshTomato open-source project](https://freshtomato.org/).
+
+Original authors retain their respective credits and rights under the applicable open-source licenses.
+
+This is an independent customization and not an official FreshTomato release.
+
+## Feedback
+
+Suggestions and feedback are welcome on the [LinksysInfo community forum](https://www.linksysinfo.org/index.php?threads/freshtomato-2026-6-%E2%80%93-custom-interactive-gui-by-italian63-feedback-welcome.79959/).
