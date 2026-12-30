@@ -15,3 +15,5 @@ stats.wanstatus = ["Connected","Disconnected","Disconnected","Disconnected"];
 
 Object.assign(stats,window.FTDemoServices.statusFields());
 wlstats=window.FTDemoServices.wirelessStats();
+
+sysinfo.uptime_s=window.FTDemoSystem.uptime();

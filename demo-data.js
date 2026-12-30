@@ -33,6 +33,57 @@ var isup={};
 var nfmarks=[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
 var qrates_in=[[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]];
 var qrates_out=[[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]];
+/* Demo R18: bounded, local simulation of router lifecycle and syslog. */
+(function(){
+ 'use strict';
+ const key='ft-demo-system-v1',bootDelay=10000,limit=200;
+ const modes=['running','rebooting','halted','loggedout'];
+ const units=['wireguard0','wireguard1','wireguard2','vpnclient1','vpnclient2','vpnserver1','vpnserver2','pptpd','pptpclient','tinc'];
+ const pageFor={rebooting:'reboot.html',halted:'shutdown.html',loggedout:'logout.html'};
+ const unitNames={wireguard0:'WireGuard 0',wireguard1:'WireGuard 1',wireguard2:'WireGuard 2',vpnclient1:'OpenVPN Client 1',vpnclient2:'OpenVPN Client 2',vpnserver1:'OpenVPN Server 1',vpnserver2:'OpenVPN Server 2',pptpd:'PPTP Server',pptpclient:'PPTP Client',tinc:'Tinc'};
+ function message(kind,a,b){
+  switch(kind){
+   case 'boot':return 'Router boot completed';case 'reboot':return 'Router reboot requested';case 'halt':return 'Router halted';case 'power':return 'Router powered on';case 'logout':return 'Demo session closed';case 'login':return 'Demo session opened';
+   case 'vpn':return units.includes(a)&&typeof b==='boolean'?unitNames[a]+' '+(b?'started':'stopped'):null;
+   case 'wan':return typeof a==='boolean'?'WAN0 '+(a?'connected':'disconnected'):null;
+   case 'dhcp':return typeof a==='boolean'?'WAN0 DHCP lease '+(a?'renewed':'released'):null;
+   case 'radio':return [0,1].includes(a)&&typeof b==='boolean'?'Wireless '+(a===0?'2.4':'5')+' GHz '+(b?'enabled':'disabled'):null;
+   case 'ddns':return Number.isInteger(a)&&a>=0&&a<=4?(a?'DDNS configuration saved for '+a+' client(s)':'DDNS disabled'):null;
+   case 'usb':return Number.isInteger(a)&&a>=0&&a<=7?'USB core '+(a&4?'enabled':'disabled')+', USB 2.0 '+((a&4)&&(a&2)?'enabled':'disabled')+', USB 3.0 '+((a&4)&&(a&1)?'enabled':'disabled'):null;
+   default:return null;
+  }
+ }
+ const now=Date.now();let state={mode:'running',bootAt:now-((2*24+4)*3600+32*60+18)*1000,readyAt:0,events:[]};
+ function validTime(v){return Number.isFinite(v)&&v>0&&v<=Date.now()+bootDelay+60000;}
+ try{const x=JSON.parse(localStorage.getItem(key)||'null');if(x&&typeof x==='object'){
+  if(modes.includes(x.mode))state.mode=x.mode;
+  if(validTime(x.bootAt))state.bootAt=x.bootAt;
+  if(validTime(x.readyAt))state.readyAt=x.readyAt;
+  if(Array.isArray(x.events))state.events=x.events.filter(e=>e&&validTime(e.ts)&&message(e.kind,e.a,e.b)!==null).slice(-limit).map(e=>({ts:e.ts,kind:e.kind,a:e.a,b:e.b}));
+ }}catch(e){}
+ if(!state.events.length)state.events=[{ts:state.bootAt,kind:'boot'}];
+ function write(){try{localStorage.setItem(key,JSON.stringify(state))}catch(e){}}
+ function record(kind,a,b){if(message(kind,a,b)===null)return false;state.events.push({ts:Date.now(),kind,a,b});state.events=state.events.slice(-limit);write();return true;}
+ function mode(){return state.mode;}
+ function begin(command){
+  if(command==='reboot'&&state.mode==='running'||command==='power'&&state.mode==='halted'){state.mode='rebooting';state.readyAt=Date.now()+bootDelay;record(command);return 'reboot.html';}
+  if(command==='halt'&&state.mode==='running'){state.mode='halted';state.readyAt=0;record('halt');return 'shutdown.html';}
+  if(command==='logout'&&state.mode==='running'){state.mode='loggedout';state.readyAt=0;record('logout');return 'logout.html';}
+  return pageFor[state.mode]||'status-overview.html';
+ }
+ function remaining(){return state.mode==='rebooting'?Math.max(0,Math.ceil((state.readyAt-Date.now())/1000)):0;}
+ function completeBoot(){if(state.mode!=='rebooting'||remaining()!==0)return false;state.mode='running';state.bootAt=Date.now();state.readyAt=0;record('boot');return true;}
+ function login(){if(state.mode!=='loggedout')return false;state.mode='running';record('login');return true;}
+ function uptime(){const n=Math.max(0,Math.floor((Date.now()-state.bootAt)/1000)),d=Math.floor(n/86400),h=Math.floor(n/3600)%24,m=Math.floor(n/60)%60,s=n%60;return `${d}d ${String(h).padStart(2,'0')}h ${String(m).padStart(2,'0')}m ${String(s).padStart(2,'0')}s`;}
+ const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+ function time(t){const d=new Date(t),p=n=>String(n).padStart(2,'0');return `${months[d.getMonth()]} ${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;}
+ function logText(last){let list=state.events.slice();if(Number.isInteger(last)&&last>0)list=list.slice(-last);return time(Date.now())+' Local time\n'+list.map(e=>`${time(e.ts)} FreshTomato-Pro-DEMO daemon.${['reboot','halt','logout'].includes(e.kind)?'notice':'info'} demo: ${message(e.kind,e.a,e.b)} (simulated)`).join('\n')+'\n';}
+ function safeReturn(page){return /^[a-z0-9_-]+\.html$/i.test(page||'')&&!['reboot.html','shutdown.html','logout.html'].includes(page)?page:'status-overview.html';}
+ function request(command){if(command==='logout')return begin(command);if(command==='reboot'||command==='halt')return (command==='reboot'?'reboot.html':'shutdown.html')+'?confirm=1&return='+encodeURIComponent(safeReturn(window.FT_DEMO_PAGE));return 'status-overview.html';}
+ function gate(){const target=pageFor[state.mode];if(target&&window.FT_DEMO_PAGE!==target&&typeof location.replace==='function')location.replace(target);}
+ write();window.FTDemoSystem={mode,begin,remaining,completeBoot,login,uptime,logText,record,request,gate,safeReturn};
+})();
+
 /* Demo R17: only allowlisted service states, no credentials or real requests. */
 (function(){
  const key='ft-demo-services-v1';
@@ -51,21 +102,23 @@ var qrates_out=[[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0
  function save(){applyNvram();try{localStorage.setItem(key,JSON.stringify(state))}catch(e){}window.dispatchEvent?.(new Event('ft-demo-service-change'));}
  function vpnOn(){return units.some(u=>state.units[u]===true)}
  function vpnUnits(){return Object.fromEntries(units.map(u=>[u,state.units[u]?1:0]))}
- function setUnit(u,on){if(!units.includes(u))return false;state.units[u]=!!on;save();return true}
- function setVpn(on){for(const u of units)state.units[u]=false;if(on)state.units.wireguard0=true;save()}
- function setProviders(ids){state.providers=Array.from({length:4},(_,i)=>safeProvider(ids[i]));save()}
+ function setUnit(u,on){if(!units.includes(u))return false;state.units[u]=!!on;window.FTDemoSystem.record("vpn",u,!!on);save();return true}
+ function setVpn(on){for(const u of units)state.units[u]=false;if(on)state.units.wireguard0=true;window.FTDemoSystem.record("vpn","wireguard0",!!on);save()}
+ function setProviders(ids){state.providers=Array.from({length:4},(_,i)=>safeProvider(ids[i]));window.FTDemoSystem.record("ddns",state.providers.filter(Boolean).length);save()}
  function ddnsProviders(){return state.providers.slice()}
  function ddnsOn(){return state.providers.some(Boolean)&&state.wan}
  function setDdns(on){setProviders(on?['duckdns','','','']:['','','',''])}
  function wanOn(){return state.wan}
- function setWan(on){state.wan=!!on;save()}
+ function setWan(on,reason){state.wan=!!on;window.FTDemoSystem.record(reason==="dhcp"?"dhcp":"wan",!!on);save()}
  function radioOn(i){return state.radios[i]===true}
- function setRadio(i,on){if(![0,1].includes(i))return false;state.radios[i]=!!on;save();return true}
+ function setRadio(i,on){if(![0,1].includes(i))return false;state.radios[i]=!!on;window.FTDemoSystem.record("radio",i,!!on);save();return true}
  function usbState(){return {...state.usb}}
- function setUsb(core,two,three){state.usb={core:!!core,two:!!two,three:!!three};save()}
- function statusFields(){const on=state.wan;return {wanlease:[on?'12:45:00':'','','',''],wanuptime:[on?'2 days, 04:32:18':'','','',''],wanup:[on?1:0,0,0,0],dns:[on?['1.1.1.1','9.9.9.9']:[],[],[],[]],wanstatus:[on?'Connected':'Disconnected','Disconnected','Disconnected','Disconnected']};}
+ function setUsb(core,two,three){state.usb={core:!!core,two:!!two,three:!!three};window.FTDemoSystem.record("usb",(core?4:0)|(two?2:0)|(three?1:0));save()}
+ function statusFields(){const on=state.wan;return {wanlease:[on?'12:45:00':'','','',''],wanuptime:[on?window.FTDemoSystem.uptime():'','','',''],wanup:[on?1:0,0,0,0],dns:[on?['1.1.1.1','9.9.9.9']:[],[],[],[]],wanstatus:[on?'Connected':'Disconnected','Disconnected','Disconnected','Disconnected']};}
  function wirelessStats(){return DEMO_FIXTURES.wlstats.map((w,i)=>({...w,radio:radioOn(i)?1:0,rate:radioOn(i)?w.rate:0}));}
  function ddnsFields(){return {ddnsx_msg:state.providers.map(p=>p?(state.wan?'Update successful (simulated)':'WAN offline (simulated)'):'Service disabled'),ddnsx_last:state.providers.map(p=>p&&state.wan?'198.51.100.42 (simulated)':''),ddnsx_wanip:state.wan?'198.51.100.42':'0.0.0.0',ddnsx2_wanip:'0.0.0.0',ddnsx3_wanip:'0.0.0.0',ddnsx4_wanip:'0.0.0.0',ddnsx0_ip_get:'wan',ddnsx1_ip_get:'wan',ddnsx2_ip_get:'wan',ddnsx3_ip_get:'wan'};}
  window.FTDemoServices={vpnOn,vpnUnits,setVpn,setUnit,ddnsOn,setDdns,ddnsProviders,setProviders,ddnsFields,wanOn,setWan,radioOn,setRadio,usbState,setUsb,statusFields,wirelessStats};applyNvram();
 })();
 Object.assign(window,window.FTDemoServices.ddnsFields());
+
+window.FTDemoSystem.gate();
