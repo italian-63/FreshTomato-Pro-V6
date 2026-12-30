@@ -11,11 +11,13 @@
   });}
   previous={data:data,time:now};rates=next;last=now;refresh();
  }
- function path(svg,key,segment,d){
+ function path(svg,key,segment,d,weight,limit){
   ['forward','reverse'].forEach(function(dir){
    var id='r22-'+segment+'-'+dir,p=svg.querySelector('#'+id);
    if(!p){p=D.createElementNS(NS,'path');p.id=id;p.setAttribute('class','r22-flow r22-'+dir);p.setAttribute('data-flow-key',key);p.setAttribute('data-flow-direction',dir);p.setAttribute('fill','none');svg.appendChild(p);}
    if(p.getAttribute('d')!==d)p.setAttribute('d',d||'');
+   if(weight!==undefined)p.setAttribute('data-flow-weight',String(weight));
+   if(limit!==undefined)p.setAttribute('data-flow-limit',String(limit));
   });
  }
  function refresh(){
@@ -24,6 +26,9 @@
    var key=p.getAttribute('data-flow-key'),dir=p.getAttribute('data-flow-direction'),c=D.getElementById('ftcc-'+key),r=rates[key];
    var metric=(key==='wan')===(dir==='forward')?'rx':'tx';
    var rate=fresh&&r&&c&&c.getAttribute('data-state')==='up'?r[metric]:0;
+   if(key==='wifi'){rate=0;if(fresh)['wifi0','wifi1'].forEach(function(k){var a=D.getElementById('ftcc-'+k);if(a&&a.getAttribute('data-state')==='up'&&rates[k])rate+=rates[k][metric]||0;});}
+   var wt=p.getAttribute('data-flow-weight'),limit=p.getAttribute('data-flow-limit');
+   if(wt!==null&&wt!==undefined)rate*=Number(wt);if(limit!==null&&limit!==undefined)rate=Math.min(rate,Number(limit));
    var active=Number.isFinite(rate)&&rate>0&&!!p.getAttribute('d');
    p.classList.toggle('r22-moving',active);
    if(active){var duration=Math.max(.35,Math.min(2.4,2.1-.23*Math.log10(1+rate/1000)));p.style.setProperty('--r22-duration',duration.toFixed(2)+'s');}
@@ -136,7 +141,7 @@ function percent(row,val){var p=val.match(/(\d+(?:[.,]\d+)?)\s*%/);if(p){var v=N
 /* FT_CC_FINAL_POLISH_V1_END */
 
 /* FT_CC_SPEED_LINKS_V1_BEGIN */
-(function(){if(window.__ftCcSpeedLinksV1)return;window.__ftCcSpeedLinksV1=true;if((window.FT_DEMO_PATH||location.pathname)!=="/"&&!/status-overview/i.test((window.FT_DEMO_PATH||location.pathname)))return;var D=document;function id(x){return D.getElementById(x);}function getSpeed(text){if(/unplugged|disconnected|disabled|down/i.test(text))return 0;var m=text.match(/(\d+(?:[.,]\d+)?)\s*([MG])(?:bps|bit)/i);if(!m)return 0;var n=parseFloat(m[1].replace(",","."));return m[2].toUpperCase()==="G"?n*1000:n;}function getColor(speed){if(speed>=1000)return"speed1000";if(speed>=100)return"speed100";if(speed>0)return"speed10";return"speeddown";}function textRect(element){if(!element)return null;var range=D.createRange();range.selectNodeContents(element);return window.ftDemoLayoutRect(range);}function avoidText(x,bounds,blocks){for(var i=0;i<blocks.length;i++){var b=blocks[i];if(!b||!b.width)continue;if(x>=b.left-4&&x<=b.right+4){var left=b.left-7;var right=b.right+7;if(left<bounds.left+5)x=right;else if(right>bounds.right-5)x=left;else x=Math.abs(x-left)<Math.abs(x-right)?left:right;}}return Math.max(bounds.left+5,Math.min(bounds.right-5,x));}function planPortLanes(sources,targets){var left=[],right=[],ranks=[];for(var i=0;i<sources.length;i++){if(targets[i]<sources[i])left.push(i);else right.push(i);}var order=left.concat(right.reverse());for(var j=0;j<order.length;j++)ranks[order[j]]=j;return ranks;}function update(){var map=id("ft-control-center");var ports=id("ports");var wan=id("ftcc-wan");var lan=id("ftcc-lan");if(!map||!ports||!wan||!lan)return;var nameRow=ports.querySelector("tr.ft-cc-port-names");if(!nameRow)return;var data=[];for(var i=0;i<5;i++){var cap=id("ethcap_"+i);var cell=nameRow.cells[i];if(!cap||!cell)return;var name=cell.querySelector("b");if(!name)return;var speed=getSpeed(cap.textContent.trim());data.push({index:i,speed:speed,color:getColor(speed),cell:cell,label:name});}map.classList.add("ft-cc-speed-wiring-ready");var root=id("ft-speed-wires");if(!root){root=D.createElement("div");root.id="ft-speed-wires";root.setAttribute("aria-hidden","true");map.appendChild(root);}var mr=window.ftDemoLayoutRect(map);var pr=window.ftDemoLayoutRect(ports);var wr=window.ftDemoLayoutRect(wan);var lr=window.ftDemoLayoutRect(lan);var rr=window.ftDemoLayoutRect(nameRow);if(!mr.width||!pr.width)return;var ox=mr.left+map.clientLeft-map.scrollLeft;var oy=mr.top+map.clientTop-map.scrollTop;var blocks=[textRect(ports.querySelector(".section-title")),textRect(ports.querySelector(".ft-cc-config-inline"))];var active=data.filter(function(p){return p.speed>0;});var activeLan=active.filter(function(p){return p.index>0;});var pieces=[],wanRoutes=null;function line(x1,y1,x2,y2,color){pieces.push([Math.round(Math.min(x1,x2)-ox),Math.round(Math.min(y1,y2)-oy),Math.max(2,Math.round(Math.abs(x2-x1))+1),Math.max(2,Math.round(Math.abs(y2-y1))+1),color]);}var basic=map.classList.contains("ftp-basic-map");var diagram=map.querySelector(".ft-cc-diagram");var dr=diagram&&window.ftDemoLayoutRect(diagram);var gapEnd=pr.top-4;var gapStart=Math.max(wr.bottom,lr.bottom,dr?dr.bottom:0)+3;if(gapEnd-gapStart<12){root.textContent="";root.__ftSignature="";map.classList.remove("r22-wan-routed");return;}var busY=rr.top+3;function entry(cell,target){return Math.max(cell.left+5,Math.min(cell.right-5,avoidText(target,pr,blocks)));}var sources=[],targets=[];for(var q=0;q<activeLan.length;q++){var qc=window.ftDemoLayoutRect(activeLan[q].cell);sources.push(lr.left+lr.width*(q+1)/(activeLan.length+1));targets.push(entry(qc,qc.left+qc.width/2));}var laneRanks=planPortLanes(sources,targets);for(var j=0;j<data.length;j++){var p=data[j];var cr=window.ftDemoLayoutRect(p.cell);var nr=window.ftDemoLayoutRect(p.label);var targetX=cr.left+cr.width/2;var targetY=Math.max(busY+2,nr.top-2);if(!p.speed){line(targetX,busY,targetX,targetY,p.color);continue;}var index=active.indexOf(p);var laneY=gapStart+(gapEnd-gapStart)*(index+1)/(active.length+1);var entryX=entry(cr,targetX);var sx;var sy;if(p.index===0){
+(function(){if(window.__ftCcSpeedLinksV1)return;window.__ftCcSpeedLinksV1=true;if((window.FT_DEMO_PATH||location.pathname)!=="/"&&!/status-overview/i.test((window.FT_DEMO_PATH||location.pathname)))return;var D=document;function id(x){return D.getElementById(x);}function getSpeed(text){if(/unplugged|disconnected|disabled|down/i.test(text))return 0;var m=text.match(/(\d+(?:[.,]\d+)?)\s*([MG])(?:bps|bit)/i);if(!m)return 0;var n=parseFloat(m[1].replace(",","."));return m[2].toUpperCase()==="G"?n*1000:n;}function getColor(speed){if(speed>=1000)return"speed1000";if(speed>=100)return"speed100";if(speed>0)return"speed10";return"speeddown";}function textRect(element){if(!element)return null;var range=D.createRange();range.selectNodeContents(element);return window.ftDemoLayoutRect(range);}function avoidText(x,bounds,blocks){for(var i=0;i<blocks.length;i++){var b=blocks[i];if(!b||!b.width)continue;if(x>=b.left-4&&x<=b.right+4){var left=b.left-7;var right=b.right+7;if(left<bounds.left+5)x=right;else if(right>bounds.right-5)x=left;else x=Math.abs(x-left)<Math.abs(x-right)?left:right;}}return Math.max(bounds.left+5,Math.min(bounds.right-5,x));}function planPortLanes(sources,targets){var left=[],right=[],ranks=[];for(var i=0;i<sources.length;i++){if(targets[i]<sources[i])left.push(i);else right.push(i);}var order=left.concat(right.reverse());for(var j=0;j<order.length;j++)ranks[order[j]]=j;return ranks;}function update(){var map=id("ft-control-center");var ports=id("ports");var wan=id("ftcc-wan");var lan=id("ftcc-lan");if(!map||!ports||!wan||!lan)return;var nameRow=ports.querySelector("tr.ft-cc-port-names");if(!nameRow)return;var data=[];for(var i=0;i<5;i++){var cap=id("ethcap_"+i);var cell=nameRow.cells[i];if(!cap||!cell)return;var name=cell.querySelector("b");if(!name)return;var speed=getSpeed(cap.textContent.trim());data.push({index:i,speed:speed,color:getColor(speed),cell:cell,label:name});}map.classList.add("ft-cc-speed-wiring-ready");var root=id("ft-speed-wires");if(!root){root=D.createElement("div");root.id="ft-speed-wires";root.setAttribute("aria-hidden","true");map.appendChild(root);}var mr=window.ftDemoLayoutRect(map);var pr=window.ftDemoLayoutRect(ports);var wr=window.ftDemoLayoutRect(wan);var lr=window.ftDemoLayoutRect(lan);var rr=window.ftDemoLayoutRect(nameRow);if(!mr.width||!pr.width)return;var ox=mr.left+map.clientLeft-map.scrollLeft;var oy=mr.top+map.clientTop-map.scrollTop;var blocks=[textRect(ports.querySelector(".section-title")),textRect(ports.querySelector(".ft-cc-config-inline"))];var active=data.filter(function(p){return p.speed>0;});var activeLan=active.filter(function(p){return p.index>0;});var pieces=[],wanRoutes=null,portRoutes=[],totalLanSpeed=activeLan.reduce(function(sum,p){return sum+p.speed;},0);function line(x1,y1,x2,y2,color){pieces.push([Math.round(Math.min(x1,x2)-ox),Math.round(Math.min(y1,y2)-oy),Math.max(2,Math.round(Math.abs(x2-x1))+1),Math.max(2,Math.round(Math.abs(y2-y1))+1),color]);}var basic=map.classList.contains("ftp-basic-map");var diagram=map.querySelector(".ft-cc-diagram");var dr=diagram&&window.ftDemoLayoutRect(diagram);var gapEnd=pr.top-4;var gapStart=Math.max(wr.bottom,lr.bottom,dr?dr.bottom:0)+3;if(gapEnd-gapStart<12){root.textContent="";root.__ftSignature="";map.classList.remove("r22-wan-routed");return;}var busY=rr.top+3;function entry(cell,target){return Math.max(cell.left+5,Math.min(cell.right-5,avoidText(target,pr,blocks)));}var sources=[],targets=[];for(var q=0;q<activeLan.length;q++){var qc=window.ftDemoLayoutRect(activeLan[q].cell);sources.push(lr.left+lr.width*(q+1)/(activeLan.length+1));targets.push(entry(qc,qc.left+qc.width/2));}var laneRanks=planPortLanes(sources,targets);for(var j=0;j<data.length;j++){var p=data[j];var cr=window.ftDemoLayoutRect(p.cell);var nr=window.ftDemoLayoutRect(p.label);var targetX=cr.left+cr.width/2;var targetY=Math.max(busY+2,nr.top-2);if(!p.speed){line(targetX,busY,targetX,targetY,p.color);continue;}var index=active.indexOf(p);var laneY=gapStart+(gapEnd-gapStart)*(index+1)/(active.length+1);var entryX=entry(cr,targetX);var sx;var sy;if(p.index===0){
  var globe=id("ft-pro-wan-globe"),gr=globe&&window.ftDemoLayoutRect(globe);
  if(gr&&gr.width&&wr.left>mr.left+23){
   var outer=mr.left+8,inner=mr.left+20,cy=gr.top+gr.height/2,cardY=wr.top+wr.height/2,
@@ -147,10 +152,15 @@ function percent(row,val){var p=val.match(/(\d+(?:[.,]\d+)?)\s*%/);if(p){var v=N
   wanRoutes=[pathA,pathB,p.color];continue;
  }
  var edge=mr.left+9;laneY=gapStart+(gapEnd-gapStart)*(activeLan.length+1)/(activeLan.length+2);if(wr.left<=edge+3){line(targetX,busY,targetX,targetY,p.color);continue;}sx=edge;sy=wr.top+wr.height/2;line(wr.left,sy,sx,sy,p.color);
-}else{var n=activeLan.indexOf(p);sx=lr.left+lr.width*(n+1)/(activeLan.length+1);sy=lr.bottom;laneY=gapStart+(gapEnd-gapStart)*(laneRanks[n]+1)/(activeLan.length+2);}line(sx,sy,sx,laneY,p.color);line(sx,laneY,entryX,laneY,p.color);line(entryX,laneY,entryX,busY,p.color);line(entryX,busY,targetX,busY,p.color);line(targetX,busY,targetX,targetY,p.color);}var signature=JSON.stringify([pieces,wanRoutes]);if(root.__ftSignature===signature)return;root.__ftSignature=signature;root.textContent="";var fragment=D.createDocumentFragment();for(var k=0;k<pieces.length;k++){var v=pieces[k];var wire=D.createElement("span");wire.className="ft-speed-wire "+v[4];wire.style.left=v[0]+"px";wire.style.top=v[1]+"px";wire.style.width=v[2]+"px";wire.style.height=v[3]+"px";fragment.appendChild(wire);}root.appendChild(fragment);
+}else{var n=activeLan.indexOf(p);sx=lr.left+lr.width*(n+1)/(activeLan.length+1);sy=lr.bottom;laneY=gapStart+(gapEnd-gapStart)*(laneRanks[n]+1)/(activeLan.length+2);
+ var coords=[[sx,sy],[sx,laneY],[entryX,laneY],[entryX,busY],[targetX,busY],[targetX,targetY]];
+ var route=coords.map(function(pt,i){return (i?"L ":"M ")+(pt[0]-ox).toFixed(1)+" "+(pt[1]-oy).toFixed(1);}).join(" ");
+ portRoutes.push({index:p.index,d:route,weight:p.speed/totalLanSpeed,limit:p.speed*1000000});
+}line(sx,sy,sx,laneY,p.color);line(sx,laneY,entryX,laneY,p.color);line(entryX,laneY,entryX,busY,p.color);line(entryX,busY,targetX,busY,p.color);line(targetX,busY,targetX,targetY,p.color);}var signature=JSON.stringify([pieces,wanRoutes,portRoutes]);if(root.__ftSignature===signature)return;root.__ftSignature=signature;root.textContent="";var fragment=D.createDocumentFragment();for(var k=0;k<pieces.length;k++){var v=pieces[k];var wire=D.createElement("span");wire.className="ft-speed-wire "+v[4];wire.style.left=v[0]+"px";wire.style.top=v[1]+"px";wire.style.width=v[2]+"px";wire.style.height=v[3]+"px";fragment.appendChild(wire);}root.appendChild(fragment);
  map.classList.toggle("r22-wan-routed",!!wanRoutes);
- if(wanRoutes){var ns="http://www.w3.org/2000/svg",ws=D.createElementNS(ns,"svg");ws.id="r22-wan-routes";ws.setAttribute("viewBox","0 0 "+map.clientWidth+" "+map.clientHeight);ws.setAttribute("preserveAspectRatio","none");
- ["internet","wanport"].forEach(function(k,i){var p=D.createElementNS(ns,"path");p.setAttribute("d",wanRoutes[i]);p.setAttribute("class","r22-wan-base "+wanRoutes[2]);p.setAttribute("fill","none");ws.appendChild(p);window.ftR22Flow.path(ws,"wan",k,wanRoutes[i]);});
+ if(wanRoutes||portRoutes.length){var ns="http://www.w3.org/2000/svg",ws=D.createElementNS(ns,"svg");ws.id="r22-wan-routes";ws.setAttribute("viewBox","0 0 "+map.clientWidth+" "+map.clientHeight);ws.setAttribute("preserveAspectRatio","none");
+ if(wanRoutes)["internet","wanport"].forEach(function(k,i){var p=D.createElementNS(ns,"path");p.setAttribute("d",wanRoutes[i]);p.setAttribute("class","r22-wan-base "+wanRoutes[2]);p.setAttribute("fill","none");ws.appendChild(p);window.ftR22Flow.path(ws,"wan",k,wanRoutes[i]);});
+ portRoutes.forEach(function(p){window.ftR22Flow.path(ws,"lan","lanport"+p.index,p.d,p.weight,p.limit);});
  root.appendChild(ws);window.ftR22Flow.refresh();
  }
 }function safeUpdate(){try{update();}catch(e){console.warn("Ethernet speed links:",e);}}setTimeout(safeUpdate,2000);setInterval(function(){if(!document.hidden)safeUpdate();},1500);window.addEventListener("resize",safeUpdate);})();
@@ -334,21 +344,26 @@ function safeTopologyPaths(g,targets,obstacles){
         }
         return true;
     }
-    function commit(key,candidates,skip){
-        for(var i=0;i<candidates.length;i++){
-            var route=candidates[i].filter(function(a){return a[0]!==a[2]||a[1]!==a[3];});
-            if(!route.length||!clear(route,skip))continue;
+    function record(key,route){
             result[key]=route.map(function(a){return "M "+a[0]+" "+a[1]+" L "+a[2]+" "+a[3];}).join(" ");
             occupied=occupied.concat(route);
             if(key==="wan"||key==="lan")result.motion[key]="M "+route[0][0]+" "+route[0][1]+route.map(function(a){return " L "+a[2]+" "+a[3];}).join("");
-            if(key==="wifi"){var st=route[0],q=st[2];["w0","w1"].forEach(function(k,i){var w=targets[k];result.motion["wifi"+i]="M "+st[0]+" "+st[1]+" H "+q+" V "+cy(w)+" H "+w.left;});}
-            return true;
-        }
-        return false;
+            if(key==="wifi"){var st=route[0],q=st[2],hub=Math.max(Math.min(cy(targets.w0),cy(targets.w1)),Math.min(Math.max(cy(targets.w0),cy(targets.w1)),st[1]));result.motion.wifi="M "+st[0]+" "+st[1]+" H "+q+" V "+hub;["w0","w1"].forEach(function(k,i){var w=targets[k];result.motion["wifi"+i]="M "+q+" "+hub+" V "+cy(w)+" H "+w.left;});}
+    }
+    function clean(route){return route.filter(function(a){return a[0]!==a[2]||a[1]!==a[3];});}
+    function commit(key,candidates,skip){for(var i=0;i<candidates.length;i++){var route=clean(candidates[i]);if(route.length&&clear(route,skip)){record(key,route);return true;}}return false;}
+    var fan=[];
+    function queue(key,candidates,skip){if(candidates.length)fan.push({key:key,candidates:candidates,skip:skip});}
+    function commitFan(){
+      var rank={wifi:0,tools:1,traffic:2,vpn:3,lan:4};fan.sort(function(a,b){return rank[a.key]-rank[b.key];});
+      var chosen=[],budget=6000,initial=occupied;
+      function search(i){if(i===fan.length)return true;var f=fan[i];for(var j=0;j<f.candidates.length&&budget>0;j++){budget--;var route=clean(f.candidates[j]);if(!route.length||!clear(route,f.skip))continue;var prev=occupied;occupied=occupied.concat(route);chosen[i]=route;if(search(i+1)){occupied=prev;return true;}occupied=prev;}return false;}
+      var ok=search(0);occupied=initial;
+      if(ok)fan.forEach(function(f,i){record(f.key,chosen[i]);});else fan.forEach(function(f){commit(f.key,f.candidates,f.skip);});
     }
     function elbow(x,y,X,Y,preferred){
         if(Math.abs(X-x)<5)return [];
-        return [preferred,.5,.22,.78,.12,.88].map(function(t){var u=x+(X-x)*t;return [seg(x,y,u,y),seg(u,y,u,Y),seg(u,Y,X,Y)];});
+        return [preferred,.5,.22,.78,.12,.88,.34,.66,.42,.58,.18,.82,.08,.92].map(function(t){var u=x+(X-x)*t;return [seg(x,y,u,y),seg(u,y,u,Y),seg(u,Y,X,Y)];});
     }
     function vertical(a,b,key,skip){
         if(!a||!b||b.top-by(a)<3)return;
@@ -359,25 +374,25 @@ function safeTopologyPaths(g,targets,obstacles){
     if(w0&&w1){
         var x=rx(g),y=g.top+g.height*.22,z=Math.min(w0.left,w1.left),a=cy(w0),b=cy(w1),routes=[];
         if(z-x>=12)[.76,.6,.88,.4,.25,.12].forEach(function(t){var q=x+(z-x)*t;routes.push([seg(x,y,q,y),seg(q,Math.min(y,a,b),q,Math.max(y,a,b)),seg(q,a,w0.left,a),seg(q,b,w1.left,b)]);});
-        commit("wifi",routes,["glyph","w0","w1"]);
+        queue("wifi",routes,["glyph","w0","w1"]);
     }
-    if(lan&&lan.left>rx(g)+4)commit("lan",elbow(rx(g),g.top+g.height*.88,lan.left,cy(lan),.22),["glyph","lan"]);
+    if(lan&&lan.left>rx(g)+4)queue("lan",elbow(rx(g),g.top+g.height*.88,lan.left,cy(lan),.22),["glyph","lan"]);
     if(wan&&g.left>rx(wan)+4)commit("wan",elbow(rx(wan),cy(wan),g.left,g.top+g.height*.36,.48),["wan","glyph"]);
     if(targets.usb&&g.left>rx(targets.usb)+4)commit("usb",elbow(rx(targets.usb),cy(targets.usb),g.left,g.top+g.height*.82,.72),["usb","glyph"]);
-    if(targets.tools&&targets.tools.left>rx(g)+4)commit("tools",elbow(rx(g),g.top+g.height*.48,targets.tools.left,cy(targets.tools),.64),["tools","glyph"]);
-    if(targets.traffic&&targets.traffic.left>rx(g)+4)commit("traffic",elbow(rx(g),g.top+g.height*.68,targets.traffic.left,cy(targets.traffic),.35),["traffic","glyph"]);
+    if(targets.tools&&targets.tools.left>rx(g)+4)queue("tools",elbow(rx(g),g.top+g.height*.48,targets.tools.left,cy(targets.tools),.64),["tools","glyph"]);
+    if(targets.traffic&&targets.traffic.left>rx(g)+4)queue("traffic",elbow(rx(g),g.top+g.height*.60,targets.traffic.left,cy(targets.traffic),.35),["traffic","glyph"]);
     if(targets.vpnGlyph&&targets.vpnGlyph.left>rx(g)+4){
-        var vg=targets.vpnGlyph, X=vg.left,Y=cy(vg),x=rx(g),y=g.top+g.height*.60;
+        var vg=targets.vpnGlyph, X=vg.left,Y=cy(vg),x=rx(g),y=g.top+g.height*.80;
         var skip=["glyph","vpn","vpnGlyph"];
         var candidate=elbow(x,y,X,Y,.30);
         var lanes=[g.top-12,by(g)+12,Y];
         for(var k in obstacles){if(obstacles[k])lanes.push(obstacles[k].top-8,by(obstacles[k])+8);}
         lanes.sort(function(a,b){return Math.abs(a-y)-Math.abs(b-y);});
         lanes.forEach(function(l){[8,16,24].forEach(function(dx){candidate.push([seg(x,y,x+dx,y),seg(x+dx,y,x+dx,l),seg(x+dx,l,X-8,l),seg(X-8,l,X-8,Y),seg(X-8,Y,X,Y)]);});});
-        var oldOccupied=occupied;occupied=[];
-        commit("vpn",candidate,skip);occupied=oldOccupied;
+        queue("vpn",candidate,skip);
     }
-    if(targets.vpnSettings&&targets.vpnGlyph)vertical(targets.vpnSettings,targets.vpnGlyph,"vpnSettings",["vpnSettings","vpnGlyph","vpn"]);
+    commitFan();
+    if(targets.vpnSettings&&targets.vpnGlyph){var a=targets.vpnGlyph,b=targets.vpnSettings;if(b.left>rx(a)+4)commit("vpnSettings",elbow(rx(a),cy(a),b.left,cy(b),.5),["vpnSettings","vpnGlyph","vpn"]);else vertical(b,a,"vpnSettings",["vpnSettings","vpnGlyph","vpn"]);}
     if(targets.security)vertical(targets.security,g,"security",["security","routerHead","glyph"]);
     if(targets.system&&targets.security){
         // Both administrative actions join one intentional trunk, never the WAN wire.
@@ -414,7 +429,7 @@ var mapWireState=null;function setupTopologyWires(){var map=id("ft-control-cente
  if(!badge0)delete obstacles.wifiCard0;if(!badge1)delete obstacles.wifiCard1;if(!lanGlyph)delete obstacles.lanCard;if(!usbGlyph)delete obstacles.storageCard;
  var p=safeTopologyPaths(g,targets,obstacles),signature=JSON.stringify([d.width,d.height,p]);
  if(signature===last&&map.classList.contains("ftp-separate-wiring"))return;last=signature;
- svg.setAttribute("viewBox","0 0 "+d.width+" "+d.height);wifiPath.setAttribute("d",p.wifi);lanPath.setAttribute("d",p.lan);Object.keys(extra).forEach(function(k){extra[k].setAttribute("d",p[k]||"");});["wan","lan","wifi0","wifi1"].forEach(function(k){window.ftR22Flow.path(svg,k,k,p.motion[k]||"");});window.ftR22Flow.refresh();
+ svg.setAttribute("viewBox","0 0 "+d.width+" "+d.height);wifiPath.setAttribute("d",p.wifi);lanPath.setAttribute("d",p.lan);Object.keys(extra).forEach(function(k){extra[k].setAttribute("d",p[k]||"");});["wan","lan","wifi","wifi0","wifi1"].forEach(function(k){window.ftR22Flow.path(svg,k,k,p.motion[k]||"");});window.ftR22Flow.refresh();
  map.classList.add("ftp-separate-wiring");map.classList.toggle("ftp-vpn-wire-ready",!!p.vpn);map.classList.toggle("ftp-vpn-settings-wire-ready",!!p.vpnSettings);
  }function schedule(){if(queued)return;queued=true;if(window.requestAnimationFrame)window.requestAnimationFrame(draw);else draw();}mapWireState.schedule=schedule;window.addEventListener("resize",schedule);window.addEventListener("pageshow",schedule);if(window.ResizeObserver){var ro=new window.ResizeObserver(schedule);[diagram,router,device,lan,w0,w1,w0.parentElement.parentElement,router.parentElement,id("ftcc-wan").parentElement].forEach(function(e){ro.observe(e);});}if(window.MutationObserver){var mo=new MutationObserver(schedule);mo.observe(group,{childList:true});mo.observe(lan.parentElement,{childList:true});mo.observe(router,{childList:true});mo.observe(id("ftcc-wan").parentElement,{childList:true});}schedule();return true;}var demoTopologyTimer=null,demoTopologyAttempts=0;
 function demoRefreshTopology(mode){
