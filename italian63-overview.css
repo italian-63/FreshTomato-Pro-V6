@@ -423,3 +423,15 @@ html[data-ft-demo-page="status-overview.html"] #navi #ftp-demo-submenu,html[data
 
 /* Whole-page scaling, applied on Status Overview only. */
 body {box-sizing:border-box!important;min-width:0!important;max-width:none!important;}
+
+/* R15: touchscreen only. Keep the desktop geometry under whole-page zoom. */
+@media (hover: none) and (pointer: coarse) {
+ html, body { -webkit-text-size-adjust: 100% !important; text-size-adjust: 100% !important; }
+ #ft-control-center #ftcc-wan { -webkit-appearance: none !important; appearance: none !important; height: auto !important; min-height: 85px !important; }
+ #ft-control-center #ftcc-wan #ftcc-wan-value { display: block !important; flex: 0 0 auto !important; visibility: visible !important; opacity: 1 !important; font-size: 24px !important; font-weight: 750 !important; line-height: 1.15 !important; white-space: nowrap !important; color: #f0f8ff !important; -webkit-text-fill-color: currentColor !important; }
+ #sesdiv_system, #sesdiv_system #ft-gauges-box, #sesdiv_system #ft-gauges-box .ft-gauge-card, #sesdiv_system #ft-gauges-box .ft-gauge-info { min-width: 0 !important; max-width: 100% !important; box-sizing: border-box !important; }
+ #sesdiv_system #ft-gauges-box { width: 100% !important; grid-template-columns: repeat(4,minmax(0,1fr)) !important; contain: inline-size; }
+ #sesdiv_system #ft-gauges-box .ft-gauge-info { flex: 1 1 0% !important; overflow-wrap: anywhere !important; }
+ #sesdiv_system #ft-gauges-box .ft-led-ring { flex: 0 0 60px !important; width: 60px !important; height: 60px !important; min-width: 60px !important; max-width: 60px !important; min-height: 60px !important; max-height: 60px !important; }
+ #sesdiv_system #ft-gauges-box .ft-led-svg { display: block !important; width: 100% !important; height: 100% !important; max-width: 100% !important; box-sizing: border-box !important; }
+}
