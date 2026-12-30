@@ -1,44 +1,41 @@
-/* Demo R13: retain the desktop topology as a single interactive, scaled surface. */
+/* Demo R14: whole Status Overview uses one desktop layout and one page scale. */
 (function(){
  'use strict';
- const DESKTOP_WIDTH=1500;
- let state=null;
- // The native renderer works in CSS layout pixels; transforms change screen
- // rectangles, so convert them back before calculating SVG and Ethernet wires.
+ const DESKTOP_WIDTH=1532;
+ let scale=1,queued=false,booted=false;
+ function fit(){
+  queued=false;
+  if(!document.body)return;
+  // The root viewport is not zoomed. CSS zoom on the body contributes its
+  // scaled height/width to document layout, including native scrolling.
+  const available=document.documentElement.clientWidth;
+  if(!available)return;
+  const designWidth=Math.max(DESKTOP_WIDTH,available);
+  scale=available/designWidth;
+  const style=document.body.style,width=designWidth+'px',zoom=String(scale);
+  if(style.width!==width)style.width=width;
+  if(style.zoom!==zoom)style.zoom=zoom;
+ }
+ function schedule(){if(!queued){queued=true;requestAnimationFrame(fit);}}
+ function boot(){
+  if(booted)return;booted=true;fit();
+  window.addEventListener('resize',schedule);window.addEventListener('pageshow',schedule);
+  if(window.ResizeObserver){const ro=new ResizeObserver(schedule);ro.observe(document.documentElement);}
+ }
+ // Native dashboard wire drawing uses unzoomed CSS coordinates, whereas
+ // getBoundingClientRect reports visual coordinates. Convert exactly once.
  window.ftDemoLayoutRect=function(target){
   const r=target.getBoundingClientRect();
-  if(!state||state.scale===1)return r;
+  if(scale===1)return r;
   const el=target.nodeType===1?target:target.commonAncestorContainer;
-  if(!el||!(el===state.map||state.map.contains(el)))return r;
-  const s=state.scale,round=v=>Math.round(v/s*64)/64;
-  return {x:round(r.x),y:round(r.y),left:round(r.left),top:round(r.top),right:round(r.right),bottom:round(r.bottom),width:round(r.width),height:round(r.height)};
+  if(!el||!(el===document.body||document.body.contains(el)))return r;
+  const logical=v=>Math.round(v/scale*64)/64;
+  return {x:logical(r.x),y:logical(r.y),left:logical(r.left),top:logical(r.top),right:logical(r.right),bottom:logical(r.bottom),width:logical(r.width),height:logical(r.height)};
  };
- window.ftDemoScaleMount=function(map){
-  if(state&&state.map===map)return;
-  const slot=document.createElement('div'),stage=document.createElement('div');
-  slot.id='ft-demo-scale-slot';stage.id='ft-demo-scale-stage';
-  map.parentNode.insertBefore(slot,map);slot.appendChild(stage);stage.appendChild(map);
-  state={map,slot,stage,scale:1};
-  let frame=0;
-  function size(){
-   frame=0;
-   const available=slot.clientWidth;
-   if(available<=0)return;
-   const width=Math.max(DESKTOP_WIDTH,available),scale=available/width;
-   state.scale=scale;
-   const w=width+'px',transform='scale('+scale+')';
-   if(stage.style.width!==w)stage.style.width=w;
-   if(stage.style.transform!==transform)stage.style.transform=transform;
-   // offsetHeight is unscaled; use a precise CSS pixel height where possible.
-   const height=map.getBoundingClientRect().height;
-   const h=Math.ceil(height)+'px';
-   if(slot.style.height!==h)slot.style.height=h;
-  }
-  function schedule(){if(!frame)frame=requestAnimationFrame(size)}
-  size();
-  if(window.ResizeObserver){const observer=new ResizeObserver(schedule);observer.observe(slot);observer.observe(map);}
-  window.addEventListener('resize',schedule);window.addEventListener('pageshow',schedule);
- };
+ // R13 mount is no longer needed: the page itself owns the only scale.
+ window.ftDemoScaleMount=function(){fit();};
+ window.ftDemoScalePage=boot;
+ if(document.body)boot();else document.addEventListener('DOMContentLoaded',boot,{once:true});
 })();
 
 /* FT_GRAPHITE_ITALIAN63_2026_5 - aggiunta isolata al tomato.js originale */
