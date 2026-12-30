@@ -84,35 +84,34 @@
   if(widget){widget.classList.remove('vpn-unknown','vpn-on','vpn-off');widget.classList.add(vpn?'vpn-on':'vpn-off')}
   const card=id('ft-pro-control-ddns');
   if(card){const detail=card.querySelector('small');if(detail)detail.textContent=ddns?'DDNS UP':'DDNS DOWN';card.classList.toggle('demo-ddns-on',ddns);card.classList.toggle('demo-ddns-off',!ddns)}
-  for(const [name,on] of [['vpn',vpn],['ddns',ddns]]){
-   const b=id('demo-service-'+name);if(!b)continue;
-   b.textContent=name.toUpperCase()+' '+(on?'UP · Stop':'DOWN · Start');
-   b.setAttribute('aria-pressed',String(on));b.dataset.active=String(on);
-  }
   if(pagePath.endsWith('/basic-ddns.html')){
    Object.assign(window,services.ddnsFields());
-   for(const [name,value] of [['str-update0',ddns?'Simulated update':'–'],['str-response0',ddns?'Update successful (demo)':'Service disabled']]){const n=id(name);if(n)n.textContent=value}
+   for(let i=0;i<4;i++){const u=id('str-update'+i),r=id('str-response'+i);if(u)u.textContent=window.ddnsx_last[i]||'–';if(r)r.textContent=window.ddnsx_msg[i];}
   }
  }
  function setupServiceControls(){
-  if(!services)return;const ribbon=id('demo-ribbon');if(!ribbon)return;
-  const vpnPage=/\/vpn-[^/]+\.html$/i.test(pagePath),ddnsPage=pagePath.endsWith('/basic-ddns.html');
-  if(!overview&&!vpnPage&&!ddnsPage)return;
-  const area=document.createElement('span');area.className='demo-service-controls';area.setAttribute('aria-label','Simulated services');
-  for(const name of (overview?['vpn','ddns']:vpnPage?['vpn']:['ddns'])){
-   const b=document.createElement('button');b.type='button';b.id='demo-service-'+name;
-   b.title='Toggle simulated '+name.toUpperCase()+' service (no real connection)';
-   b.addEventListener('click',()=>{if(name==='vpn')services.setVpn(!services.vpnOn());else services.setDdns(!services.ddnsOn());});
-   area.appendChild(b);
+  if(!services)return;
+  const vpnPage=/\/vpn-[^/]+\.html$/i.test(pagePath),ddnsPage=pagePath.endsWith('/basic-ddns.html'),usbPage=pagePath.endsWith('/nas-usb.html');
+  function syncVpn(){if(window.isup)Object.assign(window.isup,services.vpnUnits());let nativeShown=false;if(vpnPage)try{if(typeof window.show==='function'){window.show();nativeShown=true;}}catch(e){}
+   if(vpnPage)for(const [unit,on] of Object.entries(services.vpnUnits())){const b=id('_'+unit+'_button');if(!b)continue;b.disabled=false;b.value=(on?'Stop':'Start')+' Now';const n=id('_'+unit+'_notice');if(n&&!nativeShown){n.innerHTML=on?'<span class="service_up">▲ Up</span>':'<span class="service_down">▽ Down</span>';}const spin=id('spin'+(unit.match(/\d$/)?.[0]||''))||id('spin');if(spin)spin.style.display='none';}
   }
-  ribbon.insertBefore(area,id('demo-reset'));
-  window.addEventListener('ft-demo-service-change',()=>{if(window.isup)Object.assign(window.isup,services.vpnUnits());if(vpnPage)try{window.show?.()}catch(e){}refreshServiceUi()});
-  refreshServiceUi();
-  if(overview){setTimeout(refreshServiceUi,1000);setTimeout(refreshServiceUi,2200)}
+  // Use only existing native controls. Bypass real credential validation for
+  // the simulated start/stop and save actions, never read or save passwords.
+  window.addEventListener('click',e=>{
+   const b=e.target.closest?.('input[type="button"], button');if(!b)return;
+   const m=vpnPage&&b.id.match(/^_(wireguard[0-2]|vpnclient[12]|vpnserver[12]|pptpd|pptpclient|tinc)_button$/);
+   if(m){e.preventDefault();e.stopImmediatePropagation();services.setUnit(m[1],!services.vpnUnits()[m[1]]);window.demoNotice?.('Simulated VPN service '+(services.vpnUnits()[m[1]]?'started':'stopped')+' — no real connection.');return;}
+   if(b.id==='save-button'&&ddnsPage){e.preventDefault();e.stopImmediatePropagation();services.setProviders(Array.from({length:4},(_,i)=>id('_f_service'+i)?.value||''));for(let i=0;i<4;i++){const force=id('_f_force'+i);if(force)force.checked=false;}window.ftDemoSavedNotice?.();return;}
+   if(b.id==='save-button'&&usbPage){e.preventDefault();e.stopImmediatePropagation();services.setUsb(!!id('_f_usb')?.checked,!!id('_f_usb2')?.checked,!!id('_f_usb3')?.checked);window.ftDemoSavedNotice?.();return;}
+  },true);
+  window.addEventListener('ft-demo-service-change',()=>{syncVpn();refreshServiceUi()});
+  syncVpn();refreshServiceUi();
+  if(overview){setTimeout(refreshServiceUi,1000);setTimeout(refreshServiceUi,2200);}
+  if(vpnPage)setTimeout(syncVpn,500);
  }
  function ready(){
   const c=id('content');if(!c)return;
-  if(!id('demo-ribbon')){let ribbon=document.createElement('div');ribbon.id='demo-ribbon';ribbon.innerHTML='<span><strong>VIRTUAL DEMO · R10</strong> · Simulated R7000 · No connection to a real router</span><button type="button" id="demo-reset">Reset demo</button>';c.prepend(ribbon);id('demo-reset').onclick=()=>{for(let k of Object.keys(localStorage))if(k.startsWith('ft')||k.startsWith('ftp'))localStorage.removeItem(k);location.href="status-overview.html"}}
+  if(!id('demo-ribbon')){let ribbon=document.createElement('div');ribbon.id='demo-ribbon';ribbon.innerHTML='<span><strong>VIRTUAL DEMO · R17</strong> · Simulated R7000 · No connection to a real router</span><button type="button" id="demo-reset">Reset demo</button>';c.prepend(ribbon);id('demo-reset').onclick=()=>{for(let k of Object.keys(localStorage))if(k.startsWith('ft')||k.startsWith('ftp'))localStorage.removeItem(k);location.href="status-overview.html"}}
   if(!document.querySelector('#navi a')){let n=id('navi');if(n&&typeof navi==='function'){let old=window.W;window.W=s=>n.insertAdjacentHTML('beforeend',s);try{navi()}catch(e){}window.W=old}}
   setupServiceControls();
   mode=getMode();

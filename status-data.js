@@ -12,3 +12,6 @@ stats.wanuptime = ["2 days, 04:32:18","","",""];
 stats.wanup = [1,0,0,0];
 stats.dns = [["1.1.1.1","9.9.9.9"],[],[],[]];
 stats.wanstatus = ["Connected","Disconnected","Disconnected","Disconnected"];
+
+Object.assign(stats,window.FTDemoServices.statusFields());
+wlstats=window.FTDemoServices.wirelessStats();

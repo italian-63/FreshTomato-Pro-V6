@@ -33,33 +33,39 @@ var isup={};
 var nfmarks=[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
 var qrates_in=[[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]];
 var qrates_out=[[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]];
-/* Simulation only: store booleans, never VPN keys or DDNS credentials. */
+/* Demo R17: only allowlisted service states, no credentials or real requests. */
 (function(){
  const key='ft-demo-services-v1';
- const units=['wireguard0','wireguard1','wireguard2','vpnclient1','vpnclient2','vpnserver1','vpnserver2','pptpd'];
- let state={units:{wireguard0:true},ddns:false};
- try{
-  const saved=JSON.parse(localStorage.getItem(key)||'null');
-  if(saved&&typeof saved==='object'){
-   const safe={};for(const unit of units)if(typeof saved.units?.[unit]==='boolean')safe[unit]=saved.units[unit];
-   state={units:safe,ddns:saved.ddns===true};
-  }
- }catch(e){}
- function save(){
-  try{localStorage.setItem(key,JSON.stringify(state))}catch(e){}
-  window.dispatchEvent?.(new Event('ft-demo-service-change'));
- }
+ const units=['wireguard0','wireguard1','wireguard2','vpnclient1','vpnclient2','vpnserver1','vpnserver2','pptpd','pptpclient','tinc'];
+ const providers=['','changeip','cloudflare','dnsexit','dnshenet','dnsomatic','duckdns','dyndns','dyndns-static','dyndns-custom','easydns','enom','afraid','heipv6tb','namecheap','noip','opendns','ovh','pairdomains','pubyun','pubyun-static','zoneedit','custom'];
+ const safeProvider=p=>providers.includes(p)?p:'';
+ let state={units:{wireguard0:true},providers:['','','',''],wan:true,radios:[true,true],usb:{core:true,two:true,three:true}};
+ try{const saved=JSON.parse(localStorage.getItem(key)||'null');if(saved&&typeof saved==='object'){
+  const safe={};for(const u of units)if(typeof saved.units?.[u]==='boolean')safe[u]=saved.units[u];if(saved.units&&typeof saved.units==='object')state.units=safe;
+  if(Array.isArray(saved.providers))state.providers=Array.from({length:4},(_,i)=>safeProvider(saved.providers[i]));else if(saved.ddns===true)state.providers[0]='duckdns';
+  if(typeof saved.wan==='boolean')state.wan=saved.wan;
+  if(Array.isArray(saved.radios))state.radios=[saved.radios[0]!==false,saved.radios[1]!==false];
+  for(const k of ['core','two','three'])if(typeof saved.usb?.[k]==='boolean')state.usb[k]=saved.usb[k];
+ }}catch(e){}
+ function applyNvram(){if(typeof nvram==='undefined')return;for(let i=0;i<4;i++)nvram['ddnsx'+i]=state.providers[i]?[state.providers[i],'','',0,'',0,''].join('<'):'';Object.assign(nvram,{usb_enable:state.usb.core?'1':'0',usb_usb2:state.usb.two?'1':'0',usb_usb3:state.usb.three?'1':'0'});}
+ function save(){applyNvram();try{localStorage.setItem(key,JSON.stringify(state))}catch(e){}window.dispatchEvent?.(new Event('ft-demo-service-change'));}
  function vpnOn(){return units.some(u=>state.units[u]===true)}
- function setVpn(enabled){for(const unit of units)state.units[unit]=false;if(enabled)state.units.wireguard0=true;save()}
- function setUnit(unit,enabled){if(!units.includes(unit))return false;state.units[unit]=!!enabled;save();return true}
  function vpnUnits(){return Object.fromEntries(units.map(u=>[u,state.units[u]?1:0]))}
- function ddnsOn(){return state.ddns}
- function setDdns(enabled){state.ddns=!!enabled;save()}
- function ddnsFields(){
-  const active=ddnsOn();
-  return {ddnsx_msg:[active?'Simulated update successful (demo)':'Service disabled','','',''],ddnsx_last:[active?'Simulated update — no request sent':'','','',''],ddnsx_wanip:'198.51.100.42',ddnsx2_wanip:'0.0.0.0',ddnsx3_wanip:'0.0.0.0',ddnsx4_wanip:'0.0.0.0',ddnsx0_ip_get:'wan',ddnsx1_ip_get:'wan',ddnsx2_ip_get:'wan',ddnsx3_ip_get:'wan'};
- }
- window.FTDemoServices={vpnOn,setVpn,setUnit,vpnUnits,ddnsOn,setDdns,ddnsFields};
+ function setUnit(u,on){if(!units.includes(u))return false;state.units[u]=!!on;save();return true}
+ function setVpn(on){for(const u of units)state.units[u]=false;if(on)state.units.wireguard0=true;save()}
+ function setProviders(ids){state.providers=Array.from({length:4},(_,i)=>safeProvider(ids[i]));save()}
+ function ddnsProviders(){return state.providers.slice()}
+ function ddnsOn(){return state.providers.some(Boolean)&&state.wan}
+ function setDdns(on){setProviders(on?['duckdns','','','']:['','','',''])}
+ function wanOn(){return state.wan}
+ function setWan(on){state.wan=!!on;save()}
+ function radioOn(i){return state.radios[i]===true}
+ function setRadio(i,on){if(![0,1].includes(i))return false;state.radios[i]=!!on;save();return true}
+ function usbState(){return {...state.usb}}
+ function setUsb(core,two,three){state.usb={core:!!core,two:!!two,three:!!three};save()}
+ function statusFields(){const on=state.wan;return {wanlease:[on?'12:45:00':'','','',''],wanuptime:[on?'2 days, 04:32:18':'','','',''],wanup:[on?1:0,0,0,0],dns:[on?['1.1.1.1','9.9.9.9']:[],[],[],[]],wanstatus:[on?'Connected':'Disconnected','Disconnected','Disconnected','Disconnected']};}
+ function wirelessStats(){return DEMO_FIXTURES.wlstats.map((w,i)=>({...w,radio:radioOn(i)?1:0,rate:radioOn(i)?w.rate:0}));}
+ function ddnsFields(){return {ddnsx_msg:state.providers.map(p=>p?(state.wan?'Update successful (simulated)':'WAN offline (simulated)'):'Service disabled'),ddnsx_last:state.providers.map(p=>p&&state.wan?'198.51.100.42 (simulated)':''),ddnsx_wanip:state.wan?'198.51.100.42':'0.0.0.0',ddnsx2_wanip:'0.0.0.0',ddnsx3_wanip:'0.0.0.0',ddnsx4_wanip:'0.0.0.0',ddnsx0_ip_get:'wan',ddnsx1_ip_get:'wan',ddnsx2_ip_get:'wan',ddnsx3_ip_get:'wan'};}
+ window.FTDemoServices={vpnOn,vpnUnits,setVpn,setUnit,ddnsOn,setDdns,ddnsProviders,setProviders,ddnsFields,wanOn,setWan,radioOn,setRadio,usbState,setUsb,statusFields,wirelessStats};applyNvram();
 })();
-
 Object.assign(window,window.FTDemoServices.ddnsFields());

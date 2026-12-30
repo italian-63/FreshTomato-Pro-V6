@@ -7,16 +7,16 @@
 <meta name="robots" content="noindex,nofollow">
 <title>[FreshTomato] Status: Overview</title>
 <link rel="stylesheet" type="text/css" href="tomato.css?r=e487fad">
-<script src="demo-data.js?v=10"></script><link rel="stylesheet" href="italian63-overview.css?v=15">
+<script src="demo-data.js?v=17"></script><link rel="stylesheet" href="italian63-overview.css?v=15">
 <script src="tomato.js?v=10"></script>
-<script src="demo-bridge.js?v=10"></script><script src="italian63-overview.js?v=15"></script>
+<script src="demo-bridge.js?v=17"></script><script src="italian63-overview.js?v=17"></script>
 <script src="interfaces.js?r=e487fad"></script>
 <script src="wireless-runtime.js?v=10&amp;_http_id=DEMO_ONLY"></script>
 <script src="ethernet-icon.js?r=e487fad"></script>
 <script>
 var lastjiffiestotal = 0, lastjiffiesidle = 0, lastjiffiesusage = null;
 </script>
-<script src="status-data.js?v=10&amp;_http_id=DEMO_ONLY"></script>
+<script src="status-data.js?v=17&amp;_http_id=DEMO_ONLY"></script>
 <script src="wwan_parser.js?r=e487fad"></script>
 <script>
 var MAX_BRIDGE_ID=3,MAX_VLAN_ID=15,VLAN_COUNT=16,MAXWAN_NUM=4,MAX_PORT_ID=4,OVPN_CLIENT_COUNT=2,OVPN_SERVER_COUNT=2,WG_INTERFACE_COUNT=3,MAX_WL_IFACES=16; var xifs=[['lan','lan1','lan2','lan3'],['LAN0','LAN1','LAN2','LAN3']];
@@ -254,7 +254,7 @@ proto = nvram['wan'+u+'_proto'];
 show_dhcpc[uidx - 1] = ((proto == 'dhcp')
 || (proto == 'lte')
 || (((proto == 'l2tp') || (proto == 'pptp')) && (nvram.pptp_dhcp == '1')));
-show_codi[uidx - 1] = ((proto == 'pppoe') || (proto == 'l2tp') || (proto == 'pptp')
+show_codi[uidx - 1] = (uidx == 1 || (proto == 'pppoe') || (proto == 'l2tp') || (proto == 'pptp')
 || (proto == 'lte') || (proto == 'ppp3g')
 );
 }
@@ -561,6 +561,7 @@ eventHandler();
 show();
 }
 </script>
+<style>/* Simulation state only: no layout changes. */ #ft-control-center .ftp-radio-branch:has(.ft-cc-node[data-state="down"]) .ftp-wifi-link{filter:grayscale(1);opacity:.55}</style>
 </head>
 <body onload="init()"><script>window.ftDemoScalePage();</script>
 <form id="t_fom" method="post" action="tomato.cgi">
@@ -768,5 +769,5 @@ W('<\/div>');
 </table>
 <script>earlyInit();</script>
 </form>
-<script src="demo-nav-data.js?v=10"></script><script src="demo-finish.js?v=10"></script></body>
+<script src="demo-nav-data.js?v=10"></script><script src="demo-finish.js?v=17"></script></body>
 </html>

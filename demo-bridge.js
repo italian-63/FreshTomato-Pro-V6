@@ -21,23 +21,31 @@
    for(const e of Array.from(form?.elements||[])){if(!e.name||e.disabled||e.name.startsWith('_')||e.name.startsWith('f_')||/^ddnsx/i.test(e.name)||/pass|secret|key|token|username|cert/i.test(e.name)||e.type==='file'||e.type==='password'||(['checkbox','radio'].includes(e.type)&&!e.checked))continue;state[e.name]=e.value;nvram[e.name]=e.value}
    try{localStorage.setItem('ft-demo-settings',JSON.stringify(state))}catch(e){}
  }
+ function savedNotice(){notice('Operazione simulata. Nessun dato inviato a un router.');for(const id of ['save-button','cancel-button']){let e=document.getElementById(id);if(e)e.disabled=false}let msg=document.getElementById('footer-msg');if(msg){msg.innerHTML='Saved (demo)';msg.style.display='inline';setTimeout(()=>msg.style.display='none',2400)}}
+ window.ftDemoSavedNotice=savedNotice;
+ function refreshOverview(){if(window.FT_DEMO_PAGE!=='status-overview.html')return;try{Object.assign(window.stats,services.statusFields());window.wlstats=services.wirelessStats();window.formatStats?.(window.nvram,window.sysinfo,window.wlstats,window.stats);window.show?.()}catch(e){console.warn('Demo status refresh:',e)}}
+ window.addEventListener('ft-demo-service-change',refreshOverview);
  function action(f,url){
-   if(/logout/.test(url||'')){notice('Logout simulato — nessuna sessione reale.');return}
-   if(/shutdown|reboot/.test(url||'')||f?._reboot?.value==='1'){notice('Riavvio simulato. Il router reale non è coinvolto.');return}
-   const commands=String(f?._service?.value||'').split(',');
+   url=String(url||f?.getAttribute?.('action')||'');
+   if(/logout/.test(url)){notice('Logout simulato — nessuna sessione reale.');return}
+   if(/shutdown|reboot/.test(url)||f?._reboot?.value==='1'){notice('Riavvio simulato. Il router reale non è coinvolto.');return}
+   const field=(k)=>String(f?.[k]?.value||'');
    let handled=false;
-   for(const cmd of commands){const m=cmd.match(/^(wireguard[0-2]|vpnclient[12]|vpnserver[12]|pptpd)-(start|stop)$/);if(m){services.setUnit(m[1],m[2]==='start');handled=true}}
-   if(handled){Object.assign(window.isup||{},services.vpnUnits());try{window.show?.()}catch(e){}}
-   if(window.FT_DEMO_PAGE==='basic-ddns.html'&&f?.elements){const providers=Array.from(f.elements).filter(e=>/^ddnsx[0-3]$/.test(e.name));if(providers.length){services.setDdns(providers.some(e=>!!String(e.value||'').split('<')[0]));Object.assign(window,services.ddnsFields());}}
-   persist(f);notice('Operazione simulata. Nessun dato inviato a un router.');
-   for(const id of ['save-button','cancel-button']){let e=document.getElementById(id);if(e)e.disabled=false}
-   let msg=document.getElementById('footer-msg');if(msg){msg.innerHTML='Saved (demo)';msg.style.display='inline';setTimeout(()=>msg.style.display='none',2400)}
+   if(url.includes('wlradio.cgi')){let m=field('_wl_unit').match(/^([01])(?:\.0)?$/);if(m)handled=services.setRadio(Number(m[1]),field('enable')==='1');}
+   else if(url.includes('dhcpc.cgi')&&field('prefix')==='wan'&&['renew','release'].includes(field('exec'))){services.setWan(field('exec')==='renew');handled=true;}
+   else if(url.includes('service.cgi')||/^vpn-/.test(window.FT_DEMO_PAGE||'')){for(const cmd of field('_service').split(',')){
+    const m=cmd.match(/^(wireguard[0-2]|vpnclient[12]|vpnserver[12]|pptpd|pptpclient|tinc)-(start|stop)$/);if(m){services.setUnit(m[1],m[2]==='start');handled=true;}else if(/^wan1-(restart|stop|start)$/.test(cmd)){services.setWan(!cmd.endsWith('-stop'));handled=true;}
+   }}
+   if(window.FT_DEMO_PAGE==='basic-ddns.html'){const ids=Array.from({length:4},(_,i)=>document.getElementById('_f_service'+i)?.value||'');services.setProviders(ids);handled=true;}
+   if(window.FT_DEMO_PAGE==='nas-usb.html'){services.setUsb(!!document.getElementById('_f_usb')?.checked,!!document.getElementById('_f_usb2')?.checked,!!document.getElementById('_f_usb3')?.checked);handled=true;}
+   if(!handled&&!/^vpn-|^basic-ddns\.html$|^nas-usb\.html$|^status-overview\.html$/.test(window.FT_DEMO_PAGE||''))persist(f);
+   savedNotice();
  }
  function response(url,body){
    let p=new URLSearchParams((url.split('?')[1]||'')+'&'+(typeof body==='string'?body:''));
    let exec=p.get('exec')||'';
    if(url.includes('status-data')){let runtime=Object.assign({},D.sysinfo,{jiffies:[12000+tick*40,1500,2200,84000+tick*200].join(' '),cputemp:61+(tick%3),uptime_s:'2 days, 04:32:'+String((18+tick)%60).padStart(2,'0')});tick++;
-   return emit({nvram:Object.assign({},nvram),nvstat:D.nvstat,sysinfo:runtime,wlstats:D.wlstats,etherstates:D.etherstates,etherwans:D.etherwans,anonupdate:D.anonupdate,stats:{time:new Date().toLocaleString('sv-SE'),wanlease:['12:45:00','','',''],wanuptime:['2 days, 04:32:18','','',''],wanup:[1,0,0,0],dns:[['1.1.1.1','9.9.9.9'],[],[],[]],wanstatus:['Connected','Disconnected','Disconnected','Disconnected']}})}
+   return emit({nvram:Object.assign({},nvram),nvstat:D.nvstat,sysinfo:runtime,wlstats:services.wirelessStats(),etherstates:D.etherstates,etherwans:D.etherwans,anonupdate:D.anonupdate,stats:{time:new Date().toLocaleString('sv-SE'),...services.statusFields()}})}
    if(exec==='netdev')return emit({netdev:netdev()});
    if(exec==='devlist')return emit({arplist:D.arplist,wldev:D.wldev,wlnoise:D.wlnoise,dhcpd_lease:D.dhcpd_lease,nvram:Object.assign({},nvram),gc_time:60});
    if(exec==='usbdevices')return 'usbdev=[];';
@@ -57,7 +65,7 @@
   addEventListener(name,fn){this['on'+name]=fn}
  }
  window.XMLHttpRequest=FakeXHR;
- window.fetch=async (url)=>{let u=String(url);if(u.includes('api.ipify.org'))return new Response(JSON.stringify({ip:'198.51.100.42'}),{headers:{'Content-Type':'application/json'}});if(u.includes('nas-usb'))return new Response('usb_enable: 1; usb_usb2: 1; usb_usb3: 1;');return new Response('Demo mode: request blocked',{status:403})};
+ window.fetch=async (url)=>{let u=String(url);if(u.includes('api.ipify.org'))return new Response(JSON.stringify({ip:services.wanOn()?'198.51.100.42':'0.0.0.0'}),{headers:{'Content-Type':'application/json'}});if(u.includes('nas-usb')){const v=services.usbState();return new Response('usb_enable: '+Number(v.core)+'; usb_usb2: '+Number(v.two)+'; usb_usb3: '+Number(v.three)+';');}return new Response('Demo mode: request blocked',{status:403})};
  window.WebSocket=function(){throw new Error('Demo: network blocked')};
  window.EventSource=function(){throw new Error('Demo: network blocked')};
  try{navigator.sendBeacon=()=>false}catch(e){}
