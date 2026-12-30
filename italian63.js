@@ -76,7 +76,7 @@ function demoSupplementInventory(list,seen){
    list.push({key:key,path:path,href:path,name:name,nativeGroup:group,external:false,target:"",rel:""});
  }
  add("/","Overview","status");
- (window.FT_DEMO_ADVANCED_GROUPS||[]).forEach(function(g){g.links.forEach(function(a){var group=a.href.split("-")[0];add("/"+a.href,a.label,group);});});
+ (window.FT_DEMO_ADVANCED_GROUPS||[]).forEach(function(g){g.links.forEach(function(a){if(a.external||/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(a.href))return;var group=a.href.split("-")[0];add("/"+a.href,a.label,group);});});
  if(!seen["@speedtest"]){seen["@speedtest"]=true;list.push({key:"@speedtest",path:"",href:"https://speed.cloudflare.com/",name:"Speedtest",nativeGroup:"tools",external:true,target:"_blank",rel:"noopener noreferrer"});}
  return list;
 }

@@ -1,36 +1,30 @@
 <!DOCTYPE html>
-<html data-ft-demo-page="admin-buttons.html" lang="en-GB">
+<html data-ft-demo-page="admin-buttons.html" lang="en-GB" translate="no" class="notranslate">
 <head><meta http-equiv="Content-Security-Policy" content="default-src 'self' data:; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'self'; frame-src 'self'; font-src 'self' data:">
 <meta http-equiv="content-type" content="text/html;charset=utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google" content="notranslate">
 <meta name="robots" content="noindex,nofollow">
 <title>[FreshTomato] Admin: Buttons</title>
 <link rel="stylesheet" type="text/css" href="tomato.css?r=e487fad">
-<script src="demo-data.js?v=10"></script><link rel="stylesheet" href="italian63.css"><link rel="stylesheet" href="demo.css?v=10">
+<script src="demo-data.js?v=18"></script><link rel="stylesheet" href="italian63-overview.css?v=15">
 <script src="tomato.js?v=10"></script>
-<script src="demo-bridge.js?v=10"></script><script src="italian63.js?v=10"></script>
+<script src="demo-bridge.js?v=18"></script><script src="italian63.js?v=20"></script>
 <script>
 /* fictional NVRAM supplied by demo-data.js */
-var ses = features('ses');
+// Virtual hardware controls, not a declaration of physical router support.
+var ses = window.FT_DEMO_PAGE === 'admin-buttons.html' || features('ses');
 function verifyFields(focused, quiet) {
 var a = !E('_f_stealth_mode').checked;
 E('_f_stealth_iled').disabled = a;
 return 1;
 }
 function save() {
-var n;
-var fom;
-fom = E('t_fom');
-n = 0;
-if (fom._led0.checked) n |= 1;
-if (fom._led1.checked) n |= 2;
-if (fom._led2.checked) n |= 4;
-if (fom._led3.checked) n |= 8;
-fom.sesx_led.value = n;
-fom.blink_wl.value = E('_f_blink_wl').checked ? 1 : 0;
-fom.stealth_mode.value = E('_f_stealth_mode').checked ? 1 : 0;
-fom.stealth_iled.value = E('_f_stealth_iled').checked ? 1 : 0;
-form.submit(fom, 1);
+  // Preview only: no firmware writes, no custom script storage or execution.
+  window.demoNotice?.('Simulated hardware settings — no changes sent to a router.');
+  var msg=E('footer-msg');if(msg){msg.textContent='Simulated (demo)';msg.style.display='inline';setTimeout(function(){msg.style.display='none';},2400);}
 }
+window.addEventListener('submit',function(e){if(e.target&&e.target.id==='t_fom'){e.preventDefault();e.stopImmediatePropagation();save();}},true);
 function earlyInit() {
 if (!ses) {
 E('notice-msg').innerHTML = '<div id="notice">This feature is not supported on this router.<\/div>';
@@ -43,8 +37,12 @@ E('sesdiv').style.display = 'block';
 insOvl();
 }
 </script>
+<script>
+/* Demo-only proportional layout for Buttons/LED; no topology changes. */
+(function(){var queued=false;function fit(){queued=false;if(!document.body)return;var available=document.documentElement.clientWidth;if(!available)return;var width=Math.max(1532,available);document.body.style.width=width+'px';document.body.style.zoom=String(available/width);}function schedule(){if(!queued){queued=true;requestAnimationFrame(fit);}}window.addEventListener('resize',schedule);window.addEventListener('pageshow',schedule);window.ftDemoAdminFit=fit;document.addEventListener('DOMContentLoaded',function(){fit();if(window.ResizeObserver){new ResizeObserver(schedule).observe(document.documentElement);}});})();
+</script>
 </head>
-<body>
+<body><script>window.ftDemoAdminFit();</script>
 <form id="t_fom" method="post" action="tomato.cgi">
 <table id="container">
 <tr><td colspan="2" id="header">
@@ -59,7 +57,7 @@ insOvl();
 <input type="hidden" name="blink_wl">
 <input type="hidden" name="stealth_mode">
 <input type="hidden" name="stealth_iled">
-<div id="notice-msg"></div>
+<div id="notice-msg" role="status" style="padding:8px 0">Virtual hardware preview — no physical buttons or LEDs are controlled; custom scripts are never executed or saved.</div>
 <div id="sesdiv" style="display:none">
 <div class="section-title">SES/WPS/AOSS Button</div>
 <div class="section">
@@ -116,5 +114,5 @@ createFieldTable('', [
 </table>
 </form>
 <script>earlyInit()</script>
-<script src="demo-nav-data.js?v=10"></script><script src="demo-finish.js?v=10"></script></body>
+<script src="demo-nav-data.js?v=10"></script><script src="demo-finish.js?v=18"></script></body>
 </html>
