@@ -26,6 +26,8 @@ mapANSI: true,
 crsrBlinkMode: true,
 closeOnESC: false,
 termDiv: 'term-div',
+bgColor: window.FTServiceUiWatermarkReady ? 'transparent' : '#181818',
+frameColor: window.FTServiceUiWatermarkReady ? 'transparent' : '#555555',
 blinkDelay: 300,
 handler: termHandler,
 initHandler: initHandler,
@@ -145,6 +147,7 @@ E('term-helper-div').style.display = 'inline-block';
 E('term-helper-link').style.display = 'none';
 }
 </script>
+<link rel="stylesheet" href="demo-service-status.css?v=28">
 </head>
 <body onload="termOpen()">
 <form action="javascript:{}">
@@ -174,5 +177,5 @@ E('term-helper-link').style.display = 'none';
 </table>
 </form>
 <script>insOvl()</script>
-<script src="demo-nav-data.js?v=10"></script><script src="demo-finish.js?v=21"></script></body>
+<script src="demo-nav-data.js?v=10"></script><script src="demo-finish.js?v=28"></script><script src="demo-service-status.js?v=28"></script></body>
 </html>
