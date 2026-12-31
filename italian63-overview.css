@@ -512,3 +512,145 @@ body {box-sizing:border-box!important;min-width:0!important;max-width:none!impor
 #ft-control-center:has(#ft-vpn-led-widget.vpn-on) #ft-pro-map-wiring .ftp-map-wire-vpn{stroke:#8be3a1;}
 /* Each active physical LAN port uses a speed-weighted share of simulated bridge traffic. */
 #ft-control-center .r22-flow[id^="r22-lanport"]{stroke-width:2.6;}
+
+/* R24 – VPN is an inline logical gateway in the simulated outgoing WAN path. */
+#ft-control-center.ftp-interactive-dashboard.ftp-topo-symbols .ft-cc-diagram{
+ grid-template-columns:minmax(190px,.80fr) 126px minmax(190px,.90fr) 94px minmax(324px,1.42fr)!important;
+}
+#ft-control-center .r24-vpn-gate{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:7px;z-index:5;pointer-events:none;visibility:hidden;}
+#ft-control-center .r24-vpn-gate.r24-positioned{visibility:visible;}
+#ft-control-center.ftp-interactive-dashboard.ftp-topo-symbols .r24-vpn-gate #ft-vpn-led-widget{position:relative!important;display:flex!important;width:76px!important;max-width:76px!important;min-height:0!important;align-self:center!important;pointer-events:auto;}
+#ft-control-center.ftp-topo-symbols .r24-vpn-gate #ft-pro-topo-vpn{width:68px!important;height:58px!important;position:relative!important;left:auto!important;top:auto!important;transform:none!important;}
+#ft-control-center.ftp-topo-symbols .r24-vpn-gate #ft-vpn-led-widget.vpn-on #ft-pro-topo-vpn{filter:drop-shadow(0 0 4px #80f3a5a0);}
+#ft-control-center.ftp-interactive-dashboard.ftp-topo-symbols .r24-vpn-gate #ft-pro-control-vpn-settings:not([hidden]){
+ display:flex!important;position:relative!important;left:auto!important;top:auto!important;transform:none!important;width:100%!important;max-width:126px!important;min-width:0!important;min-height:34px!important;box-sizing:border-box!important;pointer-events:auto;padding:6px 8px!important;white-space:nowrap!important;align-items:center!important;justify-content:space-between!important;gap:4px!important;
+}
+#ft-control-center.ftp-topo-symbols .r24-vpn-gate #ft-pro-control-vpn-settings strong{white-space:nowrap!important;font-size:12px!important;}
+#ft-control-center.ftp-topo-symbols .r24-vpn-gate #ft-pro-control-vpn-settings .ftp-control-copy{min-width:0!important;flex:1 1 auto!important;}
+#ft-control-center.ftp-topo-symbols .r24-vpn-gate #ft-pro-control-vpn-settings .ftp-control-chevron{font-size:15px!important;}
+#ft-control-center.ftp-interactive-dashboard.ftp-topo-symbols .ft-cc-lanvpn{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto!important;row-gap:0!important;}
+#ft-control-center.ftp-interactive-dashboard.ftp-topo-symbols .ft-cc-lanvpn #ftcc-lan{grid-column:1!important;grid-row:1!important;}
+/* The settings button is adjacent to both radio cards, not on the far edge. */
+#ft-control-center.ftp-interactive-dashboard.ftp-advanced-map.ftp-topo-symbols .ft-cc-branches{
+ grid-template-columns:minmax(0,315px) minmax(0,96px)!important;justify-content:start!important;column-gap:9px!important;
+}
+#ft-control-center.ftp-interactive-dashboard.ftp-advanced-map.ftp-topo-symbols #ft-pro-control-wifi-settings{
+ width:100%!important;min-width:0!important;max-width:96px!important;justify-self:start!important;gap:5px!important;
+}
+#ft-control-center.ftp-interactive-dashboard.ftp-advanced-map.ftp-topo-symbols .ftp-radio-branch{width:100%!important;}
+/* VPN-to-router is unencrypted LAN-side traffic. WAN-side red only for a simulated full tunnel. */
+#ft-control-center #ft-pro-map-wiring .ftp-map-wire-vpn{stroke:#76dbac;stroke-dasharray:none;filter:drop-shadow(0 0 2px #76dbac50);}
+#ft-control-center:has(#ftcc-wan[data-state="down"]) #ft-pro-map-wiring .ftp-map-wire-vpn{stroke:#637c89;filter:none;}
+#ft-control-center.r24-tunnel-on:has(#ftcc-wan[data-state="up"]) #ft-pro-map-wiring .ftp-map-wire-wan,
+#ft-control-center.r24-tunnel-on:has(#ftcc-wan[data-state="up"]) #r22-wan-routes .r22-wan-base{stroke:#f26868;filter:drop-shadow(0 0 2px #f2686860);}
+#ft-control-center.r24-tunnel-on .r22-flow.r22-reverse[data-flow-key="wan"]:not(#r22-vpn-reverse){stroke:#ffd0c8;}
+#ft-control-center.ftp-stack-map .r24-vpn-gate{position:relative!important;left:auto!important;top:auto!important;order:1;visibility:visible!important;margin:0 auto;}
+
+/* R25 — integrated security and NAT indications. They are not physical network devices. */
+#ft-control-center.ftp-interactive-dashboard .r25-router-status{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:5px!important;white-space:nowrap!important;color:#b6edc4!important;font:600 10px/1.3 Arial,sans-serif!important;letter-spacing:0!important;}
+#ft-control-center.ftp-interactive-dashboard .r25-router-status::before{content:"";display:inline-block;width:6px;height:6px;flex:0 0 6px;border-radius:50%;background:#76e3a1;box-shadow:0 0 4px #76e3a1aa;}
+#ft-control-center.ftp-interactive-dashboard #ft-pro-control-security .ftp-control-copy{display:flex!important;flex-direction:column!important;align-items:center!important;gap:3px!important;}
+#ft-control-center.ftp-interactive-dashboard #ft-pro-control-security #r25-firewall-state{font-size:10px!important;white-space:nowrap!important;}
+#ft-control-center.ftp-interactive-dashboard #ftcc-router #r25-nat-state{order:1!important;align-self:center!important;position:relative!important;z-index:3;flex:0 0 auto!important;min-height:17px!important;padding:2px 6px!important;margin:2px 0 0!important;border:1px solid #5b9e7980;border-radius:4px;background:#1a3b2bd9;box-sizing:border-box!important;}
+#ft-control-center.ftp-interactive-dashboard #r25-firewall-state[hidden],#ft-control-center.ftp-interactive-dashboard #r25-nat-state[hidden]{display:none!important;}
+#ft-control-center.ftp-interactive-dashboard #ft-pro-control-ddns .r25-ddns-icon{flex:0 0 17px!important;width:17px!important;height:17px!important;color:var(--ftp-accent)!important;}
+#ft-control-center.ftp-interactive-dashboard #ft-pro-control-ddns.demo-ddns-on .r25-ddns-icon{color:#8ae4a6!important;}
+#ft-control-center.ftp-interactive-dashboard #ft-pro-control-ddns.demo-ddns-off .r25-ddns-icon{color:#b9c9d5!important;}
+/* R26 – approved logical layout. Reuses all native controls, theme colors and service updates. */
+#ft-control-center.r26-map.ftp-interactive-dashboard.ftp-topo-symbols .ft-cc-diagram{
+ display:block!important;position:relative!important;height:455px!important;min-height:455px!important;max-width:none!important;width:100%!important;padding:0!important;box-sizing:border-box!important;
+}
+#ft-control-center.r26-map.ftp-interactive-dashboard .ft-cc-diagram>.ft-cc-line-row,
+#ft-control-center.r26-map.ftp-interactive-dashboard .ft-cc-diagram>.ft-cc-branches,
+#ft-control-center.r26-map.ftp-interactive-dashboard #ft-pro-admin-top,
+#ft-control-center.r26-map.ftp-interactive-dashboard #ft-pro-admin-stack,
+#ft-control-center.r26-map.ftp-interactive-dashboard #ft-pro-basic-bottom,
+#ft-control-center.r26-map.ftp-interactive-dashboard #ft-pro-network-shortcuts{
+ display:contents!important;position:static!important;
+}
+#ft-control-center.r26-map .ft-cc-stem{display:none!important;}
+#ft-control-center.r26-map .r26-router-group{
+ position:absolute;box-sizing:border-box;left:29.4%;width:26.4%;top:135px;height:187px;
+ border:1px dashed #7f9aaa8c;border-radius:12px;background:#172a3525;
+ text-align:center;color:var(--ftp-accent,#b9dbe9);font-size:11px;padding:8px;pointer-events:none;z-index:0;
+}
+#ft-control-center.r26-map.ftp-interactive-dashboard.ftp-topo-symbols .ft-cc-diagram :is(#ftcc-wan,#ftcc-router,#ft-pro-control-nas,#ft-pro-wan-hero,#ft-pro-control-system,#ft-pro-control-logs,#ft-pro-control-security,#ft-pro-control-tools,#ft-pro-control-traffic,#ft-pro-control-wifi-settings,#ft-pro-control-network,#ftcc-device-list,#ft-pro-control-ddns,.ftp-radio-branch,.ftp-map-lan-branch){
+ position:absolute!important;margin:0!important;min-width:0!important;max-width:none!important;transform:none!important;right:auto!important;bottom:auto!important;box-sizing:border-box!important;z-index:3;
+}
+#ft-control-center.r26-map.ftp-interactive-dashboard.ftp-topo-symbols #ft-pro-wan-hero{left:4.7%!important;top:50px!important;width:17%!important;height:90px!important;justify-content:flex-start!important;}
+#ft-control-center.r26-map.ftp-interactive-dashboard.ftp-topo-symbols #ftcc-wan{left:3.2%!important;top:205px!important;width:16%!important;height:72px!important;min-height:72px!important;}
+#ft-control-center.r26-map.ftp-interactive-dashboard.ftp-topo-symbols #ft-pro-control-nas{left:3.2%!important;top:354px!important;width:12.6%!important;min-height:76px!important;}
+#ft-control-center.r26-map.ftp-interactive-dashboard.ftp-topo-symbols #ftcc-router{left:30.3%!important;top:177px!important;width:11%!important;height:132px!important;min-height:132px!important;justify-content:center!important;gap:4px!important;}
+#ft-control-center.r26-map.ftp-interactive-dashboard.ftp-topo-symbols #ftcc-router .ftp-router-glyph-wrap{width:100%!important;max-width:100%!important;height:104px!important;}
+#ft-control-center.r26-map.ftp-interactive-dashboard #ftcc-router>.ft-cc-label{display:none!important;}
+#ft-control-center.r26-map.ftp-interactive-dashboard.ftp-topo-symbols #ft-pro-control-security{
+ left:46.2%!important;top:177px!important;width:8%!important;min-height:125px!important;height:125px!important;
+ display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+ background:none!important;border:0!important;box-shadow:none!important;padding:0!important;gap:0!important;
+}
+#ft-control-center.r26-map.ftp-interactive-dashboard.ftp-topo-symbols #ft-pro-control-security>.ftp-firewall-image{width:100%!important;max-width:132px!important;height:86px!important;}
+#ft-control-center.r26-map.ftp-interactive-dashboard #ft-pro-control-security .ftp-control-copy strong{font-size:13px!important;white-space:nowrap!important;}
+#ft-control-center.r26-map.ftp-interactive-dashboard.ftp-topo-symbols #ft-pro-control-system{left:30.9%!important;top:40px!important;width:11.4%!important;height:50px!important;}
+#ft-control-center.r26-map.ftp-interactive-dashboard.ftp-topo-symbols #ft-pro-control-logs{left:42.9%!important;top:40px!important;width:11.4%!important;height:50px!important;}
+#ft-control-center.r26-map.ftp-interactive-dashboard.ftp-topo-symbols #ft-pro-control-tools{left:68.3%!important;top:34px!important;width:12%!important;height:47px!important;}
+#ft-control-center.r26-map.ftp-interactive-dashboard.ftp-topo-symbols #ft-pro-control-traffic{left:81%!important;top:34px!important;width:13%!important;height:47px!important;}
+#ft-control-center.r26-map.ftp-interactive-dashboard.ftp-topo-symbols #ft-pro-control-wifi-settings{left:68.3%!important;top:91px!important;width:25.6%!important;height:34px!important;min-height:34px!important;max-width:none!important;}
+#ft-control-center.r26-map.ftp-interactive-dashboard #ft-pro-control-wifi-settings .ftp-control-copy small{display:none!important;}
+#ft-control-center.r26-map.ftp-interactive-dashboard.ftp-topo-symbols .ftp-radio-branch{left:61.3%!important;width:32.6%!important;display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:13px!important;height:66px!important;}
+#ft-control-center.r26-map.ftp-interactive-dashboard.ftp-topo-symbols .ftp-radio-24{top:128px!important;}
+#ft-control-center.r26-map.ftp-interactive-dashboard.ftp-topo-symbols .ftp-radio-5{top:218px!important;}
+#ft-control-center.r26-map.ftp-interactive-dashboard.ftp-topo-symbols .ftp-radio-branch .ft-cc-node{flex:1 1 0%!important;width:auto!important;max-width:none!important;min-width:0!important;height:56px!important;min-height:56px!important;}
+#ft-control-center.r26-map.ftp-interactive-dashboard.ftp-topo-symbols .ftp-map-lan-branch{left:68.3%!important;top:318px!important;width:25.6%!important;height:72px!important;display:flex!important;}
+#ft-control-center.r26-map.ftp-interactive-dashboard.ftp-topo-symbols .ftp-map-lan-branch #ftcc-lan{width:100%!important;max-width:none!important;min-height:72px!important;height:72px!important;}
+#ft-control-center.r26-map.ftp-interactive-dashboard.ftp-topo-symbols #ft-pro-control-network{left:29.2%!important;top:354px!important;width:13.6%!important;height:46px!important;}
+#ft-control-center.r26-map.ftp-interactive-dashboard.ftp-topo-symbols #ftcc-device-list{left:43.4%!important;top:354px!important;width:8%!important;height:46px!important;}
+#ft-control-center.r26-map.ftp-interactive-dashboard.ftp-topo-symbols #ft-pro-control-ddns{left:37.5%!important;top:407px!important;width:11.8%!important;height:39px!important;}
+#ft-control-center.r26-map.ftp-interactive-dashboard.ftp-topo-symbols .r24-vpn-gate{
+ position:absolute!important;left:20.1%!important;top:143px!important;width:8.6%!important;height:151px!important;visibility:visible!important;
+ display:flex!important;justify-content:flex-start!important;align-items:center!important;gap:9px!important;
+}
+#ft-control-center.r26-map.ftp-interactive-dashboard.ftp-topo-symbols .r24-vpn-gate #ft-pro-control-vpn-settings{order:-1!important;width:100%!important;max-width:none!important;height:42px!important;min-height:42px!important;}
+#ft-control-center.r26-map.ftp-interactive-dashboard.ftp-topo-symbols.ftp-basic-map .r24-vpn-gate{top:194px!important;}
+#ft-control-center.r26-map.ftp-interactive-dashboard.ftp-topo-symbols .r24-vpn-gate #ft-vpn-led-widget{margin:0!important;}
+#ft-control-center.r26-map.ftp-interactive-dashboard.ftp-topo-symbols .ft-cc-diagram [hidden]{display:none!important;}
+#ft-control-center.r26-map #ft-pro-map-wiring .ftp-map-wire-security,#ft-control-center.r26-map #ft-pro-map-wiring .ftp-map-wire-r26trunk{stroke:#8bcaec;stroke-dasharray:none;filter:drop-shadow(0 0 2px #8bcaec);}
+#ft-control-center.r26-map.r24-tunnel-on .r22-flow.r22-reverse[data-flow-key="wan"]:is(#r22-security-reverse,#r22-r26trunk-reverse,#r22-r26up-reverse,#r22-r26down-reverse){stroke:#c9f8b9;}
+/* No second physical/direct WAN wire if the route passes through WAN0. */
+#ft-control-center.r26-map .ftp-wan-globe::after{display:none!important;}
+
+#ft-control-center.r26-map.ftp-interactive-dashboard.ftp-topo-symbols .ft-cc-diagram :is(#ft-pro-control-logs,#ft-pro-control-tools,#ft-pro-control-traffic,#ft-pro-control-wifi-settings,#ft-pro-control-ddns,#ft-pro-control-vpn-settings)[hidden]{display:none!important;}
+
+/* R27: Wi-Fi configuration is a vertical shared control; System and Logs have management wires. */
+#ft-control-center.r26-map.ftp-interactive-dashboard.ftp-topo-symbols #ft-pro-control-system{
+ left:30.1%!important; /* center aligns with Router/NAT */
+}
+#ft-control-center.r26-map .r26-router-group{text-align:right;padding-right:10px;}
+#ft-control-center.r26-map.ftp-interactive-dashboard.ftp-topo-symbols .ftp-radio-branch{
+ width:28.5%!important;
+}
+#ft-control-center.r26-map.ftp-interactive-dashboard.ftp-topo-symbols #ft-pro-control-wifi-settings{
+ left:90.6%!important;top:128px!important;width:7.7%!important;
+ height:156px!important;min-height:156px!important;max-width:none!important;
+ flex-direction:column!important;align-items:center!important;justify-content:center!important;
+ text-align:center!important;padding:8px 5px!important;gap:8px!important;
+}
+#ft-control-center.r26-map.ftp-interactive-dashboard.ftp-topo-symbols #ft-pro-control-wifi-settings>svg{
+ flex:0 0 24px!important;width:24px!important;height:24px!important;
+}
+#ft-control-center.r26-map.ftp-interactive-dashboard.ftp-topo-symbols #ft-pro-control-wifi-settings .ftp-control-copy{
+ display:flex!important;flex-direction:column!important;align-items:center!important;text-align:center!important;
+ flex:0 0 auto!important;min-width:0!important;width:100%!important;
+}
+#ft-control-center.r26-map.ftp-interactive-dashboard.ftp-topo-symbols #ft-pro-control-wifi-settings .ftp-control-copy strong{
+ white-space:normal!important;overflow-wrap:normal!important;line-height:1.15!important;
+}
+#ft-control-center.r26-map.ftp-interactive-dashboard.ftp-topo-symbols #ft-pro-control-wifi-settings .ftp-control-copy small{
+ display:block!important;white-space:normal!important;line-height:1.15!important;font-size:10px!important;
+}
+#ft-control-center.r26-map.ftp-interactive-dashboard.ftp-topo-symbols #ft-pro-control-wifi-settings .ftp-control-chevron{
+ position:static!important;align-self:center!important;transform:none!important;margin:0!important;
+}
+#ft-control-center.r26-map.ftp-interactive-dashboard.ftp-topo-symbols .ft-cc-diagram #ft-pro-control-wifi-settings[hidden]{display:none!important;}
+#ft-control-center.r26-map #ft-pro-map-wiring .ftp-map-wire-system{
+ stroke:#a8bedf;stroke-dasharray:5 3;filter:none;
+}

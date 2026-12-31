@@ -113,7 +113,7 @@
  }
  function ready(){
   const c=id('content');if(!c)return;
-  if(!id('demo-ribbon')){let ribbon=document.createElement('div');ribbon.id='demo-ribbon';ribbon.innerHTML='<span><strong>VIRTUAL DEMO · R23</strong> · Simulated R7000 · No connection to a real router</span><button type="button" id="demo-reset">Reset demo</button>';c.prepend(ribbon);id('demo-reset').onclick=()=>{for(let k of Object.keys(localStorage))if(k.startsWith('ft')||k.startsWith('ftp'))localStorage.removeItem(k);location.href="status-overview.html"}}
+  if(!id('demo-ribbon')){let ribbon=document.createElement('div');ribbon.id='demo-ribbon';ribbon.innerHTML='<span><strong>VIRTUAL DEMO · R27</strong> · Simulated R7000 · No connection to a real router</span><button type="button" id="demo-reset">Reset demo</button>';c.prepend(ribbon);id('demo-reset').onclick=()=>{for(let k of Object.keys(localStorage))if(k.startsWith('ft')||k.startsWith('ftp'))localStorage.removeItem(k);location.href="status-overview.html"}}
   if(!document.querySelector('#navi a')){let n=id('navi');if(n&&typeof navi==='function'){let old=window.W;window.W=s=>n.insertAdjacentHTML('beforeend',s);try{navi()}catch(e){}window.W=old}}
   setupServiceControls();
   if(!pro){const ribbon=id('demo-ribbon');if(ribbon&&window.FT_DEMO_PAGE!=='admin-access.html'){const a=document.createElement('a');a.href='admin-access.html';a.textContent='Change theme';ribbon.insertBefore(a,id('demo-reset'));}}
