@@ -170,8 +170,29 @@ function percent(row,val){var p=val.match(/(\d+(?:[.,]\d+)?)\s*%/);if(p){var v=N
 }function safeUpdate(){try{update();}catch(e){console.warn("Ethernet speed links:",e);}}setTimeout(safeUpdate,2000);setInterval(function(){if(!document.hidden)safeUpdate();},1500);window.addEventListener("resize",safeUpdate);})();
 /* FT_CC_SPEED_LINKS_V1_END */
 
-/* FT_CC_PUBLIC_IP_V1_BEGIN */
-(function(){if(window.__ftCcPublicIpV1)return;window.__ftCcPublicIpV1=true;if((window.FT_DEMO_PATH||location.pathname)!=="/"&&!/status-overview/i.test((window.FT_DEMO_PATH||location.pathname)))return;var D=document;var publicIp="";var state="Rilevamento...";var pending=false;var nextCheck=0;function id(x){return D.getElementById(x);}function validPublicIp(ip){if(ip==="198.51.100.42")return true;if(!/^(?:\d{1,3}\.){3}\d{1,3}$/.test(ip))return false;var a=ip.split(".").map(Number);for(var i=0;i<a.length;i++)if(a[i]>255)return false;if(a[0]===0||a[0]===10||a[0]===127||a[0]>=224)return false;if(a[0]===100&&a[1]>=64&&a[1]<=127)return false;if(a[0]===169&&a[1]===254)return false;if(a[0]===172&&a[1]>=16&&a[1]<=31)return false;if(a[0]===192&&a[1]===168)return false;if(a[0]===192&&a[1]===0)return false;if(a[0]===198&&(a[1]===18||a[1]===19||a[1]===51&&a[2]===100))return false;if(a[0]===203&&a[1]===0&&a[2]===113)return false;return true;}function render(){var wan=id("ftcc-wan");if(!wan)return;var out=id("ftcc-wan-public-ip");if(!out){out=D.createElement("small");out.id="ftcc-wan-public-ip";var detail=id("ftcc-wan-detail");if(detail&&detail.parentElement===wan)wan.insertBefore(out,detail);else wan.appendChild(out);}var orbit=wan.parentElement;var anchor=id("ft-pro-wan-hero")||id("ft-pro-wan-globe");if(orbit&&anchor&&anchor.parentElement===orbit&&out.nextElementSibling!==anchor)orbit.insertBefore(out,anchor);wan.classList.add("ft-cc-public-ip-ready");out.textContent="IP pubblico: "+(window.FTDemoServices?.wanOn?.()!==false?"198.51.100.42":"Non disponibile");var privateIp=id("ftcc-wan-ip");out.title="IP pubblico simulato — nessun accesso a servizi esterni"+(privateIp?" | WAN locale: "+privateIp.textContent.replace(/^IP:\s*/,""):"");}function refresh(){if(pending||Date.now()<nextCheck)return;pending=true;nextCheck=Date.now()+300000;var controller=window.AbortController?new AbortController:null;var timeout=setTimeout(function(){if(controller)controller.abort();},10000);var options={credentials:"omit",referrerPolicy:"no-referrer",cache:"no-store",mode:"cors"};if(controller)options.signal=controller.signal;fetch("https://api.ipify.org?format=json",options).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}).then(function(data){var ip=String(data.ip||"").trim();if(!validPublicIp(ip))throw new Error("IPv4 pubblica non valida");publicIp=ip;}).catch(function(){publicIp="";state="Non disponibile";}).then(function(){clearTimeout(timeout);pending=false;render();});}function update(){if(!id("ftcc-wan"))return;render();refresh();}setTimeout(update,1000);setInterval(function(){if(!document.hidden)update();},1500);})();
+/* FT_CC_PUBLIC_IP_V1_BEGIN — R31: the label belongs below the cloud; only simulated data. */
+(function(){
+ if(window.__ftCcPublicIpV1)return;window.__ftCcPublicIpV1=true;
+ if((window.FT_DEMO_PATH||location.pathname)!=="/"&&!/status-overview/i.test(window.FT_DEMO_PATH||location.pathname))return;
+ var D=document;
+ function render(){
+  var wan=D.getElementById("ftcc-wan"),hero=D.getElementById("ft-pro-wan-hero"),globe=D.getElementById("ft-pro-wan-globe");
+  if(!wan||!hero||!globe)return;
+  var col=D.getElementById("r31-cloud-column");
+  if(!col||col.parentNode!==hero){col=D.createElement("div");col.id="r31-cloud-column";hero.insertBefore(col,globe.parentNode===hero?globe:hero.firstChild);col.appendChild(globe);}
+  var out=D.getElementById("ftcc-wan-public-ip");
+  if(!out){out=D.createElement("small");out.id="ftcc-wan-public-ip";}
+  if(out.parentNode!==col)col.appendChild(out);
+  wan.classList.add("ft-cc-public-ip-ready");
+  var value="IP pubblico: "+(window.FTDemoServices?.wanOn?.()!==false?"198.51.100.42":"Non disponibile");
+  if(out.textContent!==value)out.textContent=value;
+  var privateIp=D.getElementById("ftcc-wan-ip");
+  out.title="IP pubblico simulato — nessun accesso a servizi esterni"+(privateIp?" | WAN locale: "+privateIp.textContent.replace(/^IP:\s*/,""):"");
+ }
+ window.addEventListener("ft-demo-service-change",render);
+ window.addEventListener("load",render);
+ setTimeout(render,1000);setInterval(function(){if(!D.hidden)render();},1500);
+})();
 /* FT_CC_PUBLIC_IP_V1_END */
 
 /* FT_LEGACY_STEEL_V1_BEGIN */
@@ -412,7 +433,7 @@ function safeTopologyPaths(g,targets,obstacles){
 
 /* R26: orthogonal, measured logical topology. One deliberate branch junction. */
 function r26TopologyPaths(g,t){
- var r={wifi:"",lan:"",wan:"",vpn:"",security:"",r26trunk:"",usb:"",network:"",device:"",motion:{}};
+ var r={wifi:"",lan:"",wan:"",vpn:"",security:"",r26trunk:"",usb:"",network:"",device:"",system:"",tools:"",traffic:"",wifiSettings:"",vpnSettings:"",motion:{}};
  function cx(b){return b.left+b.width/2}function cy(b){return b.top+b.height/2}
  function right(b){return b.left+b.width}function bottom(b){return b.top+b.height}
  function path(points){return points.map(function(q,i){return(i?"L ":"M ")+q.map(function(n){return Math.round(n*10)/10}).join(" ")}).join(" ")}
@@ -437,8 +458,26 @@ function r26TopologyPaths(g,t){
  }
  // USB management route below VPN, clear of the VPN settings above it.
  if(t.usb){var x=right(t.usb),X=g.left,y=cy(t.usb),Y=g.top+g.height*.82,m=Math.min(X-6,Math.max(x+(X-x)*.55,t.vpnWidget?right(t.vpnWidget)+8:x));r.usb=path([[x,y],[m,y],[m,Y],[X,Y]])}
- // R27: administrative links, not real traffic paths.
- if(t.system){r.system=vertical(t.system,g);if(t.logs)r.system+=" "+horizontal(t.system,t.logs);}
+ // R31: one solid management bus above the router and below the upper buttons.
+ // Shared segments are drawn once; no management path is added to motion.
+ var admins=[t.tools,t.traffic].filter(Boolean),upper=[t.system,t.logs,t.tools,t.traffic].filter(Boolean);
+ var bound=upper.length?Math.max.apply(null,upper.map(bottom)):g.top-24;
+ var limit=t.wifiSettings?Math.min(g.top,t.wifiSettings.top):g.top;
+ var busY=bound+(limit-bound)/2,rootX=cx(g);
+ var branchTargets=[t.tools,t.traffic,t.wifiSettings].filter(Boolean);
+ if(busY>bound+2&&busY<limit-2&&branchTargets.length){
+   // System and logs keep their previous vertical/horizontal relationship.
+   if(t.system){
+     r.system=path([[cx(t.system),bottom(t.system)],[cx(t.system),busY],[rootX,busY],[rootX,g.top]]);
+     if(t.logs)r.system+=" "+horizontal(t.system,t.logs);
+   }else r.system=path([[rootX,g.top],[rootX,busY]]);
+   var xs=branchTargets.map(cx),end=Math.max.apply(null,[rootX].concat(xs));
+   var trunk=path([[rootX,busY],[end,busY]]);
+   var branch=function(b){return b?path([[cx(b),busY],[cx(b),b.top>busY?b.top:bottom(b)]]):"";};
+   r.tools=trunk+(t.tools?" "+branch(t.tools):"");
+   r.traffic=branch(t.traffic);r.wifiSettings=branch(t.wifiSettings);
+ }else if(t.system){r.system=vertical(t.system,g);if(t.logs)r.system+=" "+horizontal(t.system,t.logs);}
+ if(t.vpnSettings&&t.vpnGlyph&&bottom(t.vpnSettings)<t.vpnGlyph.top)r.vpnSettings=vertical(t.vpnSettings,t.vpnGlyph);
  r.network=vertical(t.router,t.network);
  if(t.network&&t.device)r.device=horizontal(t.network,t.device);
  if(t.network&&t.ddns)r.device+=" "+vertical(t.network,t.ddns);
@@ -449,7 +488,7 @@ function r26TopologyPaths(g,t){
 /* FT_PRO_DASHBOARD_REFINED_V2_END */
 /* FT_PRO_DASHBOARD_UNIFIED_V3_END */
 
-var mapWireState=null;function setupTopologyWires(){var map=id("ft-control-center"),router=id("ftcc-router"),device=id("ftcc-device-list"),lan=id("ftcc-lan"),w0=id("ftcc-wifi0"),w1=id("ftcc-wifi1");if(!map||!router||!device||!lan||!w0||!w1)return false;addMapChevrons(map);var group=w0.parentElement&&w0.parentElement.parentElement;var diagram=map.querySelector(".ft-cc-diagram");if(!diagram||!group)return false;if(mapWireState&&mapWireState.diagram===diagram)return true;mapWireState={diagram:diagram};w0.parentElement.classList.add("ftp-radio-branch");w0.parentElement.classList.add("ftp-radio-24");w1.parentElement.classList.add("ftp-radio-branch");w1.parentElement.classList.add("ftp-radio-5");lan.parentElement.classList.add("ftp-map-lan-branch");var stems=diagram.querySelectorAll(".ft-cc-stem");if(stems.length>1)stems[stems.length-1].classList.add("ftp-replaced-stem");var svg=vector("svg",{id:"ft-pro-map-wiring",preserveAspectRatio:"none","aria-hidden":"true",focusable:"false"});var wifiPath=vector("path",{class:"ftp-map-wire-wifi",fill:"none","stroke-width":"2","stroke-linejoin":"round","stroke-linecap":"round","vector-effect":"non-scaling-stroke"});var lanPath=vector("path",{class:"ftp-map-wire-lan",fill:"none","stroke-width":"2","stroke-linejoin":"round","stroke-linecap":"round","vector-effect":"non-scaling-stroke"});svg.appendChild(wifiPath);svg.appendChild(lanPath);var extra={};["wan","system","usb","tools","traffic","vpn","vpnSettings","device","network","security","r26trunk"].forEach(function(k){var path=vector("path",{class:"ftp-map-wire-"+k,fill:"none","stroke-width":"2","stroke-linejoin":"round","stroke-linecap":"round","vector-effect":"non-scaling-stroke"});svg.appendChild(path);extra[k]=path;});diagram.appendChild(svg);var queued=false,last="";function draw(){
+var mapWireState=null;function setupTopologyWires(){var map=id("ft-control-center"),router=id("ftcc-router"),device=id("ftcc-device-list"),lan=id("ftcc-lan"),w0=id("ftcc-wifi0"),w1=id("ftcc-wifi1");if(!map||!router||!device||!lan||!w0||!w1)return false;addMapChevrons(map);var group=w0.parentElement&&w0.parentElement.parentElement;var diagram=map.querySelector(".ft-cc-diagram");if(!diagram||!group)return false;if(mapWireState&&mapWireState.diagram===diagram)return true;mapWireState={diagram:diagram};w0.parentElement.classList.add("ftp-radio-branch");w0.parentElement.classList.add("ftp-radio-24");w1.parentElement.classList.add("ftp-radio-branch");w1.parentElement.classList.add("ftp-radio-5");lan.parentElement.classList.add("ftp-map-lan-branch");var stems=diagram.querySelectorAll(".ft-cc-stem");if(stems.length>1)stems[stems.length-1].classList.add("ftp-replaced-stem");var svg=vector("svg",{id:"ft-pro-map-wiring",preserveAspectRatio:"none","aria-hidden":"true",focusable:"false"});var wifiPath=vector("path",{class:"ftp-map-wire-wifi",fill:"none","stroke-width":"2","stroke-linejoin":"round","stroke-linecap":"round","vector-effect":"non-scaling-stroke"});var lanPath=vector("path",{class:"ftp-map-wire-lan",fill:"none","stroke-width":"2","stroke-linejoin":"round","stroke-linecap":"round","vector-effect":"non-scaling-stroke"});svg.appendChild(wifiPath);svg.appendChild(lanPath);var extra={};["wan","system","usb","tools","traffic","wifiSettings","vpn","vpnSettings","device","network","security","r26trunk"].forEach(function(k){var path=vector("path",{class:"ftp-map-wire-"+k,fill:"none","stroke-width":"2","stroke-linejoin":"round","stroke-linecap":"round","vector-effect":"non-scaling-stroke"});svg.appendChild(path);extra[k]=path;});diagram.appendChild(svg);var queued=false,last="";function draw(){
  queued=false;addMapChevrons(map);styleMapRouter(router);syncMapSymbols();
  if(!diagram.getBoundingClientRect)return;
  var measured=window.ftDemoLayoutRect(map),stacked=measured.width>0&&measured.width<1040;
@@ -463,7 +502,7 @@ var mapWireState=null;function setupTopologyWires(){var map=id("ft-control-cente
  var gate=id("r24-vpn-gate"),wb=box(id("ftcc-wan"));if(gate&&g&&wb&&!map.classList.contains("r26-map")){var gap=g.left-(wb.left+wb.width),width=Math.max(86,Math.min(126,gap-16));var y=(wb.top+wb.height/2+g.top+g.height*.36)/2;gate.style.width=width+"px";gate.style.left=(wb.left+wb.width+gap/2-width/2)+"px";gate.style.top=(y-29)+"px";gate.classList.add("r24-positioned");}
  var badge0=box(w0.parentElement.querySelector(".ftp-wifi-link")),badge1=box(w1.parentElement.querySelector(".ftp-wifi-link"));
  if(!r||!g||!d.width||!d.height){map.classList.remove("ftp-separate-wiring");map.classList.remove("ftp-vpn-wire-ready");map.classList.remove("ftp-vpn-settings-wire-ready");last="";return;}
- var basic=map.classList.contains("ftp-basic-map"),targets={router:r,w0:badge0||box(w0),w1:badge1||box(w1),lan:lanGlyph||box(lan),wan:box(id("ftcc-wan")),usb:usbGlyph||control("nas"),tools:control("tools"),traffic:control("traffic"),security:control("security"),system:control("system"),logs:control("logs"),lanCard:box(lan),vpnGlyph:box(id("ft-pro-topo-vpn")),vpnSettings:control("vpn-settings"),network:control("network"),device:box(device),ddns:control("ddns")};
+ var basic=map.classList.contains("ftp-basic-map"),targets={router:r,w0:badge0||box(w0),w1:badge1||box(w1),lan:lanGlyph||box(lan),wan:box(id("ftcc-wan")),usb:usbGlyph||control("nas"),tools:control("tools"),traffic:control("traffic"),security:control("security"),system:control("system"),logs:control("logs"),lanCard:box(lan),vpnGlyph:box(id("ft-pro-topo-vpn")),vpnSettings:control("vpn-settings"),wifiSettings:control("wifi-settings"),network:control("network"),device:box(device),ddns:control("ddns")};
  var obstacles={glyph:g,w0:targets.w0,w1:targets.w1,lan:targets.lan,wan:targets.wan,usb:targets.usb,tools:targets.tools,traffic:targets.traffic,security:targets.security,system:targets.system,logs:targets.logs,vpnGlyph:targets.vpnGlyph,network:targets.network,device:targets.device,ddns:targets.ddns,wanCloud:box(id("ft-pro-wan-globe")),web:control("web"),storageCard:control("nas"),wifiCard0:box(w0),wifiCard1:box(w1),wifiSettings:control("wifi-settings"),lanCard:box(lan),vpn:box(id("ft-vpn-led-widget")),vpnSettings:control("vpn-settings"),routerHead:box(router.querySelector(".ft-cc-label")),routerFoot:r};
  // The router button has no visible outer panel; only its glyph and label are obstacles.
  delete obstacles.routerFoot;

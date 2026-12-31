@@ -27,3 +27,18 @@ html[data-ft-ui-theme="italian63"] .ft-watermark-frame #term-div,html[data-ft-ui
 html[data-ft-ui-theme="italian63"] .ft-watermark-frame textarea.as-script{background-image:none!important}
 html[data-ft-ui-theme="italian63"] .ft-script-frame{background:var(--ftp-well,#202c35)}
 html[data-ft-ui-theme="italian63"] .ft-script-frame textarea.as-script{box-sizing:border-box;width:100%;margin:0;border:0!important}
+
+/* R31: restore the visible tomato watermark without tinting terminal text or ANSI spans. */
+html[data-ft-ui-theme="italian63"] .ft-watermark-frame .ft-watermark{
+ opacity:.22;gap:14px;max-width:95%;
+ font-size:clamp(30px,5vw,62px);
+}
+html[data-ft-ui-theme="italian63"] .ft-watermark-frame .ft-watermark img{
+ width:clamp(78px,11vw,144px);height:auto;object-fit:contain;
+}
+html[data-ft-ui-theme="italian63"] .ft-terminal-frame #term-div,
+html[data-ft-ui-theme="italian63"] .ft-terminal-frame #term-div :is(table,tbody,tr,td),
+html[data-ft-ui-theme="italian63"] .ft-script-frame textarea.as-script{
+ background-color:transparent!important;background-image:none!important;
+}
+html[data-ft-ui-theme="italian63"] .ft-watermark-frame .ft-watermark{pointer-events:none;user-select:none;}

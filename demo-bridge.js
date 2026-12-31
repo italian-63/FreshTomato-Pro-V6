@@ -15,6 +15,32 @@
   tick++;let t=Math.floor((Date.now()-start)/1000)+tick;
   return {vlan2:{rx:2200000000+t*1500000+tick*33000,tx:420000000+t*240000},br0:{rx:500000000+t*280000,tx:1500000000+t*1100000},eth1:{rx:100000000+t*80000,tx:240000000+t*180000},eth2:{rx:400000000+t*180000,tx:680000000+t*640000}};
  }
+ /* R31 graph fixtures: local fictional counters, no network requests. */
+ const graphClients=D.dhcpd_lease.slice(0,4).map((row,i)=>({ip:row[1],rx:420000-i*72000,tx:76000+i*23000}));
+ function clientCounters(){
+  const t=Math.max(0,Math.floor((Date.now()-start)/1000));
+  return Object.fromEntries(graphClients.map(({ip,rx,tx},i)=>[ip,{rx:120000000*(i+1)+t*rx,tx:28000000*(i+1)+t*tx}]));
+ }
+ function graphHistory(kind){
+  const defs=kind==='ipt'?graphClients.map(c=>[c.ip,c.rx,c.tx]):[['vlan2',1500000,240000],['br0',280000,1100000],['eth1',80000,180000],['eth2',180000,640000]];
+  const history={_next:30},minute=Math.floor(Date.now()/60000);
+  for(const [name,rx,tx] of defs){
+   const series=(rate,phase)=>Array.from({length:1440},(_,i)=>Math.round(rate*60*(.52+.22*Math.sin((minute-1440+i)*.037+phase)+.13*Math.sin((minute-1440+i)*.23+phase))));
+   history[name]={rx:series(rx,1),tx:series(tx,2),count:1440,up:1};
+  }
+  return history;
+ }
+ function graphIPTraffic(){
+  const counters=clientCounters();
+  return graphClients.map(({ip},i)=>{const a=counters[ip];return [ip,a.rx,a.tx,Math.floor(a.rx/1100),Math.floor(a.tx/1100),Math.floor(a.rx/2300),Math.floor(a.tx/2300),Math.floor(a.rx/4500),Math.floor(a.tx/4500),7+i*2,2+i];});
+ }
+ function graphQos(){
+  const on=services.wanOn()&&String(nvram.qos_enable)==='1';
+  const marks=on?[4,14,21,11,8,3,2,1,1,1,0]:Array(11).fill(0);
+  const irates=on?[0,620000,480000,370000,180000,65000,42000,18000,12000,5000,0]:Array(11).fill(0),orates=on?[0,120000,95000,60000,33000,18000,8000,4000,2000,1000,0]:Array(11).fill(0);
+  const rows=a=>Array.from({length:5},(_,i)=>i===1?a:Array(11).fill(0));
+  return {nfmarks:marks,qrates_in:rows(irates),qrates_out:rows(orates)};
+ }
  function persist(form){
    const state={};try{Object.assign(state,JSON.parse(localStorage.getItem('ft-demo-settings')||'{}'))}catch(e){}
    for(const k of Object.keys(state))if(/^ddnsx/i.test(k)||['ftp_users','smbd_user'].includes(k))delete state[k];
@@ -50,10 +76,13 @@
    if(url.includes('status-data')){let runtime=Object.assign({},D.sysinfo,{jiffies:[12000+tick*40,1500,2200,84000+tick*200].join(' '),cputemp:61+(tick%3),uptime_s:window.FTDemoSystem.uptime()});tick++;
    return emit({nvram:Object.assign({},nvram),nvstat:D.nvstat,sysinfo:runtime,wlstats:services.wirelessStats(),etherstates:D.etherstates,etherwans:D.etherwans,anonupdate:D.anonupdate,stats:{time:new Date().toLocaleString('sv-SE'),...services.statusFields()}})}
    if(exec==='netdev')return emit({netdev:netdev()});
+   if(exec==='iptmon'&&window.FT_DEMO_PAGE==='ipt-realtime.html')return emit({iptmon:clientCounters()});
+   if(exec==='iptraffic'&&window.FT_DEMO_PAGE==='ipt-graphs.html')return emit({iptraffic:graphIPTraffic()});
+   if(exec==='bandwidth'&&p.get('arg0')==='speed'&&['bwm-24.html','ipt-24.html'].includes(window.FT_DEMO_PAGE))return emit({speed_history:graphHistory(p.get('arg1')==='ipt'?'ipt':'bwm')});
    if(exec==='devlist')return emit({arplist:D.arplist,wldev:D.wldev,wlnoise:D.wlnoise,dhcpd_lease:D.dhcpd_lease,nvram:Object.assign({},nvram),gc_time:60});
    if(exec==='usbdevices')return 'usbdev=[];';
    if(exec==='showlog')return window.FTDemoSystem.logText(Number(p.get('arg1'))||0);
-   if(exec==='qrate')return emit({nfmarks:D.nfmarks,qrates_in:D.qrates_in,qrates_out:D.qrates_out});
+   if(exec==='qrate')return emit(window.FT_DEMO_PAGE==='qos-graphs.html'?graphQos():{nfmarks:D.nfmarks,qrates_in:D.qrates_in,qrates_out:D.qrates_out});
    if(url.includes('shell.cgi')){let c=p.get('command')||'';
     const m=window.FT_DEMO_PAGE==='advanced-adblock.html'&&c.match(/^\/usr\/sbin\/adblock (status-gui|start|stop|enable|disable|update|reset|clear|snapshot)$/);
     if(m){const op=m[1];if(op==='start'||op==='stop')services.setRuntime('adblock',op==='start');

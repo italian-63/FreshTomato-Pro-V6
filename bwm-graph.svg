@@ -1,21 +1,19 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
-<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
 <?xml-stylesheet type="text/css" href="tomato.css" ?>
-<script src="demo-bridge.js?v=10"></script><script src="italian63.js?v=10"></script>
-<svg version="1.1" xmlns="http://www.w3.org/2000/svg" onload="init(evt)" onmousemove="mMove(evt); mMoveSelection(evt)" onmousedown="mDown(evt)" onmouseup="mUp(evt)" onclick="mClick(evt)" width="100%" height="100%" id="svg">
+<svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" onload="init(evt)" onmousemove="mMove(evt); mMoveSelection(evt)" onmousedown="mDown(evt)" onmouseup="mUp(evt)" onclick="mClick(evt)" width="100%" height="100%" id="svg">
 <style type="text/css">
 * {
 cursor: pointer;
 }
 </style>
-<script src="demo-bridge.js?v=10"></script><script src="italian63.js?v=10"></script>
+<script xlink:href="resize-charts.js?v=31" />
 <script type="text/ecmascript"><![CDATA[
 /* fictional NVRAM supplied by demo-data.js */
 var week = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 var qd = {};
 location.search.substr(1).split("&").forEach(function(item) {qd[item.split("=")[0]] = item.split("=")[1]});
-var vWidth = parseInt(qd['vwidth']);
-var vHeight = parseInt(qd['vheight']);
+var vWidth = parseInt(qd['vwidth']) || 760;
+var vHeight = parseInt(qd['vheight']) || 300;
 var pointLoc = 0;
 var crossH = 0;
 var crossV = 0;
@@ -91,13 +89,12 @@ time24 = ((new Date(2000, 0, 1, 23, 0, 0, 0)).toLocaleString().indexOf('23') != 
 selectionRect = E('selectionRect');
 selectionInfo = E('selectionInfo');
 selectionInfoBack = E('selectionInfoBack');
-top.updateSVG = updateSVG;
-top.clearSelection = clearSelection;
-top.svgReady = 1;
-top.initData();
-if (nvram.web_adv_scripts == 1) {
-if (typeof resize_graph !== 'undefined')
-resize_graph();
+if (window.parent !== window && typeof parent.initData === 'function') {
+parent.updateSVG = updateSVG;
+parent.clearSelection = clearSelection;
+parent.svgReady = 1;
+parent.initData();
+if (parent.nvram && parent.nvram.web_adv_scripts == 1 && typeof resize_graph === 'function') resize_graph();
 }
 }
 function drawData(poly, data, mode, color) {

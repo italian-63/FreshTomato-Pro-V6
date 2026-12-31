@@ -654,3 +654,16 @@ body {box-sizing:border-box!important;min-width:0!important;max-width:none!impor
 #ft-control-center.r26-map #ft-pro-map-wiring .ftp-map-wire-system{
  stroke:#a8bedf;stroke-dasharray:5 3;filter:none;
 }
+
+/* R31: keep the measured cloud geometry; place the label immediately below it. */
+#ft-control-center #r31-cloud-column{
+ position:relative;display:flex;flex:0 0 auto;align-items:center;justify-content:center;
+}
+#ft-control-center #r31-cloud-column>#ftcc-wan-public-ip{
+ position:absolute!important;top:calc(100% + 3px);left:50%;transform:translateX(-50%);
+ width:max-content;max-width:230px!important;white-space:nowrap;overflow-wrap:normal!important;
+ margin:0!important;padding:0 3px;box-sizing:border-box;text-align:center;
+}
+#ft-control-center.r26-map #ft-pro-map-wiring :is(.ftp-map-wire-system,.ftp-map-wire-usb,.ftp-map-wire-network,.ftp-map-wire-device,.ftp-map-wire-tools,.ftp-map-wire-traffic,.ftp-map-wire-wifiSettings,.ftp-map-wire-vpnSettings){
+ stroke:#a8bedf;stroke-width:1.55;stroke-dasharray:none!important;filter:none!important;opacity:.85;
+}

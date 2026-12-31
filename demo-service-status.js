@@ -75,12 +75,14 @@
    mark.append(img,el('span','','FreshTomato'));frame.appendChild(mark);
   }
   function shell(){
-   const node=id('term-div');if(!node||node.parentNode.classList.contains('ft-watermark-frame'))return;
+   const node=id('term-div');if(!node)return;
+   if(node.parentNode.classList.contains('ft-watermark-frame')){win.FTServiceUiWatermarkReady=true;return;}
    const frame=el('div','ft-watermark-frame ft-terminal-frame');
    node.parentNode.insertBefore(frame,node);watermark(frame);frame.appendChild(node);
    // termOpen() uses the native colors unless this Pro-only frame was installed.
    win.FTServiceUiWatermarkReady=true;
   }
+  win.ftDemoMountShellWatermark=shell;
   function scripts(){
    const editors=Array.from(d.querySelectorAll('textarea.as-script'));if(!editors.length)return;
    const parent=editors[0].parentNode;
