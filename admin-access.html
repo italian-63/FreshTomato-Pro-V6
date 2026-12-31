@@ -7,11 +7,11 @@
 <meta name="robots" content="noindex,nofollow">
 <title>[FreshTomato] Admin: Access</title>
 <link rel="stylesheet" type="text/css" href="tomato.css?r=e487fad">
-<script src="demo-data.js?v=21"></script>
+<script src="demo-data.js?v=29"></script>
 <script src="demo-theme.js?v=21" data-pro-style="italian63-overview.css?v=15" data-gui-id="1"></script>
-<script src="isup-runtime.js?v=10&amp;_http_id=DEMO_ONLY"></script>
+<script src="isup-runtime.js?v=29&amp;_http_id=DEMO_ONLY"></script>
 <script src="tomato.js?v=10"></script>
-<script src="demo-bridge.js?v=21"></script><script>window.FTDemoTheme.proScript("italian63.js?v=20");</script>
+<script src="demo-bridge.js?v=29"></script><script>window.FTDemoTheme.proScript("italian63.js?v=20");</script>
 <script>
 /* fictional NVRAM supplied by demo-data.js */
 var cprefix = 'admin_access';
@@ -60,7 +60,7 @@ E('spin2').style.display = 'none';
 }
 }
 function toggle(service, isup) {
-  window.demoNotice?.('Access service configuration is not changed in this demo.');
+  const u=service==='sshd'?'dropbear':service;window.FTDemoServices?.setRuntime(u,!isup);
 }
 function verifyFields(focused, quiet) {
 if (focused && focused.id == '_web_dir' && focused.value != 'default' &&
@@ -201,6 +201,8 @@ function save() {
     window.demoNotice?.('Choose a locally available theme. Custom and online themes are disabled in this demo.');
     return;
   }
+  window.FTDemoServices?.setStartup('dropbear',!!E('_f_sshd_eas')?.checked);
+  window.FTDemoServices?.setStartup('telnetd',!!E('_f_telnetd_eas')?.checked);
   if (selected !== window.FTDemoTheme.theme) {
     if (!window.FTDemoTheme.save(selected)) {
       window.demoNotice?.('The browser does not allow saving the local theme preference.');
@@ -209,8 +211,8 @@ function save() {
     location.replace('admin-access.html?ui='+encodeURIComponent(selected));
     return;
   }
-  // Access settings and credentials are never persisted by the virtual demo.
-  window.demoNotice?.('Operazione simulata — nessuna configurazione di accesso salvata.');
+  // Only the SSH/Telnet startup flags and the local theme are saved.
+  window.demoNotice?.('Service startup settings saved (demo). No credentials saved.');
   var msg=E('footer-msg');if(msg){msg.textContent='Simulated (demo)';msg.style.display='inline';setTimeout(function(){msg.style.display='none';},2400);}
 }
 window.addEventListener('submit',function(e){if(e.target&&e.target.id==='t_fom'){e.preventDefault();e.stopImmediatePropagation();save();}},true);
@@ -420,5 +422,5 @@ These files are appended to the automatically generated configuration files resu
 </table>
 </form>
 <script>earlyInit();</script>
-<script src="demo-nav-data.js?v=10"></script><script src="demo-finish.js?v=21"></script></body>
+<script src="demo-nav-data.js?v=10"></script><script src="demo-finish.js?v=29"></script></body>
 </html>

@@ -1,4 +1,4 @@
-/* Italian63 — Pro V6 R28. Demo UI only: read simulated state, open native pages,
+/* Italian63 — Pro V6 R29. Demo UI only: read simulated state, open native pages,
    and suspend offscreen CSS traffic animation. No network or configuration writes. */
 (function(root,factory){
  'use strict';
@@ -25,40 +25,16 @@
   ['media','Media Server','USB and NAS → Media Server','nas-media.html'],
   ['upnp','UPnP','Port Forwarding → UPnP IGD & PCP','forward-upnp.html']
  ].map(Object.freeze));
- const configKeys=['lan_proto','lan1_proto','lan2_proto','lan3_proto','adblock_enable','sshd_eas','telnetd_eas','ftp_enable','smbd_enable','ms_enable','upnp_enable'];
- const active=v=>/^[123]$/.test(String(v));
  const any=(u,keys)=>keys.some(k=>u[k]===true||u[k]===1||u[k]==='1');
  function states(n,svc){
-  n=n||{};
-  const u=svc?.vpnUnits?.();
-  // DNS is continuously available per the existing demo bridge (dnsmasq:1).
-  // Other non-VPN indicators reflect demo configuration, not process interrogation.
-  // Adblock follows the native page's actual enable rule (value != '0').
-  return {
-   dhcp:['lan_proto','lan1_proto','lan2_proto','lan3_proto'].some(k=>n[k]==='dhcp'),
-   dns:true,
+  const u=svc?.vpnUnits?.(),runtime=svc?.runtimeUnits?.();
+  const running=key=>runtime?any(runtime,[key]):null;
+  return {dhcp:running('dhcp'),dns:running('dnsmasq'),
    ddns:typeof svc?.ddnsOn==='function'?!!svc.ddnsOn():null,
-   adblock:String(n.adblock_enable??'0')!=='0',
-   ovpnclient:u?any(u,['vpnclient1','vpnclient2']):null,
-   ovpnserver:u?any(u,['vpnserver1','vpnserver2']):null,
-   wireguard:u?any(u,['wireguard0','wireguard1','wireguard2']):null,
-   tinc:u?any(u,['tinc']):null,
-   pptpclient:u?any(u,['pptpclient']):null,
-   pptpserver:u?any(u,['pptpd']):null,
-   ssh:active(n.sshd_eas),telnet:active(n.telnetd_eas),ftp:active(n.ftp_enable),
-   smb:active(n.smbd_enable),media:active(n.ms_enable),upnp:active(n.upnp_enable)
-  };
- }
- function configSnapshot(win){
-  const n=Object.create(null),nv=win.nvram||{};
-  for(const k of configKeys)n[k]=nv[k];
-  // Read only the allowlisted service flags saved by the existing simulator.
-  // No passwords, keys, or other configuration values are inspected or written.
-  try{
-   const saved=JSON.parse(win.localStorage.getItem('ft-demo-settings')||'{}');
-   for(const k of configKeys)if(Object.prototype.hasOwnProperty.call(saved,k)&&typeof saved[k]==='string')n[k]=saved[k];
-  }catch(e){}
-  return n;
+   adblock:running('adblock'),ovpnclient:u?any(u,['vpnclient1','vpnclient2']):null,
+   ovpnserver:u?any(u,['vpnserver1','vpnserver2']):null,wireguard:u?any(u,['wireguard0','wireguard1','wireguard2']):null,
+   tinc:u?any(u,['tinc']):null,pptpclient:u?any(u,['pptpclient']):null,pptpserver:u?any(u,['pptpd']):null,
+   ssh:running('dropbear'),telnet:running('telnetd'),ftp:running('ftpd'),smb:running('samba'),media:running('minidlna'),upnp:running('miniupnpd')};
  }
  function mount(win){
   const d=win.document;
@@ -81,10 +57,10 @@
      a.append(dot,el('span','ft-svc-name',name),el('span','ft-svc-state','–'));
      grid.appendChild(a);
     }
-    panel.append(heading,grid,el('div','ft-svc-note','VPN / DDNS: simulated state · Other services: demo configuration'));
+    panel.append(heading,grid,el('div','ft-svc-note','Simulated runtime state · No real services started'));
     sys.appendChild(panel);
    }
-   const data=states(configSnapshot(win),win.FTDemoServices);
+   const data=states(null,win.FTDemoServices);
    for(const [key,name,dest] of services){
     const row=id('ft-r28-svc-'+key);if(!row)continue;
     const value=data[key],state=value===null?'unknown':String(value),label=value===null?'N/A':value?'ON':'OFF';
@@ -159,5 +135,5 @@
   }
   if(d.readyState==='loading')d.addEventListener('DOMContentLoaded',ready,{once:true});else ready();
  }
- return {services,states,configSnapshot,mount};
+ return {services,states,mount};
 });

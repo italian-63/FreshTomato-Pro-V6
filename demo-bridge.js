@@ -17,8 +17,8 @@
  }
  function persist(form){
    const state={};try{Object.assign(state,JSON.parse(localStorage.getItem('ft-demo-settings')||'{}'))}catch(e){}
-   for(const k of Object.keys(state))if(/^ddnsx/i.test(k))delete state[k];
-   for(const e of Array.from(form?.elements||[])){if(!e.name||e.disabled||e.name.startsWith('_')||e.name.startsWith('f_')||/^ddnsx/i.test(e.name)||/pass|secret|key|token|username|cert/i.test(e.name)||e.type==='file'||e.type==='password'||(['checkbox','radio'].includes(e.type)&&!e.checked))continue;state[e.name]=e.value;nvram[e.name]=e.value}
+   for(const k of Object.keys(state))if(/^ddnsx/i.test(k)||['ftp_users','smbd_user'].includes(k))delete state[k];
+   for(const e of Array.from(form?.elements||[])){if(!e.name||e.disabled||e.name.startsWith('_')||e.name.startsWith('f_')||/^ddnsx/i.test(e.name)||['ftp_users','smbd_user'].includes(e.name)||/pass|secret|key|token|username|cert/i.test(e.name)||e.type==='file'||e.type==='password'||(['checkbox','radio'].includes(e.type)&&!e.checked))continue;state[e.name]=e.value;nvram[e.name]=e.value}
    try{localStorage.setItem('ft-demo-settings',JSON.stringify(state))}catch(e){}
  }
  function savedNotice(){notice('Operazione simulata. Nessun dato inviato a un router.');for(const id of ['save-button','cancel-button']){let e=document.getElementById(id);if(e)e.disabled=false}let msg=document.getElementById('footer-msg');if(msg){msg.innerHTML='Saved (demo)';msg.style.display='inline';setTimeout(()=>msg.style.display='none',2400)}}
@@ -31,6 +31,7 @@
    if(/shutdown/.test(url)){navigateSystem('halt');return}
    if(/reboot/.test(url)||f?._reboot?.value==='1'){navigateSystem('reboot');return}
    const field=(k)=>String(f?.[k]?.value||'');
+   const serviceCommands=field('_service').split(',');
    let handled=false;
    if(url.includes('wlradio.cgi')){let m=field('_wl_unit').match(/^([01])(?:\.0)?$/);if(m)handled=services.setRadio(Number(m[1]),field('enable')==='1');}
    else if(url.includes('dhcpc.cgi')&&field('prefix')==='wan'&&['renew','release'].includes(field('exec'))){services.setWan(field('exec')==='renew','dhcp');handled=true;}
@@ -40,6 +41,7 @@
    if(window.FT_DEMO_PAGE==='basic-ddns.html'){const ids=Array.from({length:4},(_,i)=>document.getElementById('_f_service'+i)?.value||'');services.setProviders(ids);handled=true;}
    if(window.FT_DEMO_PAGE==='nas-usb.html'){services.setUsb(!!document.getElementById('_f_usb')?.checked,!!document.getElementById('_f_usb2')?.checked,!!document.getElementById('_f_usb3')?.checked);handled=true;}
    if(!handled&&!/^vpn-|^basic-ddns\.html$|^nas-usb\.html$|^status-overview\.html$/.test(window.FT_DEMO_PAGE||''))persist(f);
+   if(!handled){services.applyConfiguredServices();for(const cmd of serviceCommands)services.runtimeCommand(cmd);}
    savedNotice();
  }
  function response(url,body){
@@ -52,8 +54,15 @@
    if(exec==='usbdevices')return 'usbdev=[];';
    if(exec==='showlog')return window.FTDemoSystem.logText(Number(p.get('arg1'))||0);
    if(exec==='qrate')return emit({nfmarks:D.nfmarks,qrates_in:D.qrates_in,qrates_out:D.qrates_out});
-   if(url.includes('shell.cgi')){let c=p.get('command')||'';if(c.includes('FT_VPN_'))return services.vpnOn()?'FT_VPN_STATE=UP':'FT_VPN_STATE=NONE';if(c.includes('FT_USB'))return 'FT_USB_STATE=UNKNOWN';return "cmdresult='Demo mode: command not executed.';"}
-   if(url.includes('isup'))return emit(Object.assign({isup:Object.assign({dnsmasq:1},services.vpnUnits()),nvram:{wan_dns:'1.1.1.1 9.9.9.9',wan_proto:'dhcp'},stats:{dns:[['1.1.1.1','9.9.9.9'],[],[],[]]}},services.ddnsFields()));
+   if(url.includes('shell.cgi')){let c=p.get('command')||'';
+    const m=window.FT_DEMO_PAGE==='advanced-adblock.html'&&c.match(/^\/usr\/sbin\/adblock (status-gui|start|stop|enable|disable|update|reset|clear|snapshot)$/);
+    if(m){const op=m[1];if(op==='start'||op==='stop')services.setRuntime('adblock',op==='start');
+     if(op==='enable'||op==='disable'){services.setStartup('adblock',op==='enable',false);const box=document.getElementById('_f_adblock_enable');if(box)box.checked=op==='enable';}
+     const running=services.runtimeUnits().adblock;return 'cmdresult='+q('<code>Adblock: '+(running?'LOADED':'UNLOADED')+' (simulated)</code>\nStartup: '+(nvram.adblock_enable==='1'?'Enabled':'Disabled')+'\n'+(running?'Demo blacklist active. No actual DNS filtering.':'Demo blacklist inactive.'))+';';
+    }if(c.includes('FT_VPN_'))return services.vpnOn()?'FT_VPN_STATE=UP':'FT_VPN_STATE=NONE';if(c.includes('FT_USB'))return 'FT_USB_STATE=UNKNOWN';return "cmdresult='Demo mode: command not executed.';"}
+   if(url.includes('upnp.js'))return emit({mupnp_data:''});
+   if(url.includes('isup'))return emit(Object.assign({isup:Object.assign({dnsmasq:1},services.runtimeUnits?.(),services.vpnUnits()),nvram:{wan_dns:'1.1.1.1 9.9.9.9',wan_proto:'dhcp'},stats:{dns:[['1.1.1.1','9.9.9.9'],[],[],[]]}},services.ddnsFields()));
+   if(url.includes('service.cgi'))for(const cmd of (p.get('_service')||'').split(','))services.runtimeCommand(cmd);
    if(/tomato\.cgi|service\.cgi|wlradio\.cgi|dhcpc\.cgi|shutdown\.cgi/.test(url)){notice('Operazione simulata. Nessun comando inviato.');return '@msg:Saved (demo)'}
    return '';
  }

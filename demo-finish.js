@@ -94,13 +94,17 @@
  function setupServiceControls(){
   if(!services)return;
   const vpnPage=/\/vpn-[^/]+\.html$/i.test(pagePath),ddnsPage=pagePath.endsWith('/basic-ddns.html'),usbPage=pagePath.endsWith('/nas-usb.html');
-  function syncVpn(){if(window.isup)Object.assign(window.isup,services.vpnUnits());let nativeShown=false;if(vpnPage)try{if(typeof window.show==='function'){window.show();nativeShown=true;}}catch(e){}
+  const nativeUnits={'admin-access.html':{_sshd_button:'dropbear',_telnetd_button:'telnetd'},'nas-ftp.html':{_ftpd_button:'ftpd'},'nas-samba.html':{_samba_button:'samba'},'nas-media.html':{_minidlna_button:'minidlna'}}[window.FT_DEMO_PAGE]||{};
+  const nativePage=Object.keys(nativeUnits).length>0||window.FT_DEMO_PAGE==='forward-upnp.html';
+  function syncVpn(){if(window.isup)Object.assign(window.isup,services.runtimeUnits?.(),services.vpnUnits());let nativeShown=false;if(vpnPage||nativePage)try{if(typeof window.show==='function'){window.show();nativeShown=true;}}catch(e){}
    if(vpnPage)for(const [unit,on] of Object.entries(services.vpnUnits())){const b=id('_'+unit+'_button');if(!b)continue;b.disabled=false;b.value=(on?'Stop':'Start')+' Now';const n=id('_'+unit+'_notice');if(n&&!nativeShown){n.innerHTML=on?'<span class="service_up">▲ Up</span>':'<span class="service_down">▽ Down</span>';}const spin=id('spin'+(unit.match(/\d$/)?.[0]||''))||id('spin');if(spin)spin.style.display='none';}
+   for(const [button,unit] of Object.entries(nativeUnits)){const b=id(button);if(!b)continue;const on=services.runtimeUnits?.()[unit];if(on===undefined)continue;b.disabled=false;b.value=(on?'Stop':'Start')+' Now';const n=id(button.replace('_button','_notice'));if(n&&!nativeShown)n.innerHTML=on?'<span class="service_up">▲ Up</span>':'<span class="service_down">▽ Down</span>';const spin=id(unit==='telnetd'?'spin2':'spin');if(spin)spin.style.display='none';}
   }
   // Use only existing native controls. Bypass real credential validation for
   // the simulated start/stop and save actions, never read or save passwords.
   window.addEventListener('click',e=>{
    const b=e.target.closest?.('input[type="button"], button');if(!b)return;
+   if(Object.hasOwn(nativeUnits,b.id)&&services.runtimeUnits){e.preventDefault();e.stopImmediatePropagation();const unit=nativeUnits[b.id];services.setRuntime(unit,!services.runtimeUnits()[unit]);window.demoNotice?.('Service '+(services.runtimeUnits()[unit]?'started':'stopped')+' (simulated)');return;}
    const m=vpnPage&&b.id.match(/^_(wireguard[0-2]|vpnclient[12]|vpnserver[12]|pptpd|pptpclient|tinc)_button$/);
    if(m){e.preventDefault();e.stopImmediatePropagation();services.setUnit(m[1],!services.vpnUnits()[m[1]]);window.demoNotice?.('Simulated VPN service '+(services.vpnUnits()[m[1]]?'started':'stopped')+' — no real connection.');return;}
    if(b.id==='save-button'&&ddnsPage){e.preventDefault();e.stopImmediatePropagation();services.setProviders(Array.from({length:4},(_,i)=>id('_f_service'+i)?.value||''));for(let i=0;i<4;i++){const force=id('_f_force'+i);if(force)force.checked=false;}window.ftDemoSavedNotice?.();return;}
@@ -109,11 +113,11 @@
   window.addEventListener('ft-demo-service-change',()=>{syncVpn();refreshServiceUi()});
   syncVpn();refreshServiceUi();
   if(overview){setTimeout(refreshServiceUi,1000);setTimeout(refreshServiceUi,2200);}
-  if(vpnPage)setTimeout(syncVpn,500);
+  if(vpnPage||nativePage)setTimeout(syncVpn,500);
  }
  function ready(){
   const c=id('content');if(!c)return;
-  if(!id('demo-ribbon')){let ribbon=document.createElement('div');ribbon.id='demo-ribbon';ribbon.innerHTML='<span><strong>VIRTUAL DEMO · R28</strong> · Simulated R7000 · No connection to a real router</span><button type="button" id="demo-reset">Reset demo</button>';c.prepend(ribbon);id('demo-reset').onclick=()=>{for(let k of Object.keys(localStorage))if(k.startsWith('ft')||k.startsWith('ftp'))localStorage.removeItem(k);location.href="status-overview.html"}}
+  if(!id('demo-ribbon')){let ribbon=document.createElement('div');ribbon.id='demo-ribbon';ribbon.innerHTML='<span><strong>VIRTUAL DEMO · R29</strong> · Simulated R7000 · No connection to a real router</span><button type="button" id="demo-reset">Reset demo</button>';c.prepend(ribbon);id('demo-reset').onclick=()=>{for(let k of Object.keys(localStorage))if(k.startsWith('ft')||k.startsWith('ftp'))localStorage.removeItem(k);location.href="status-overview.html"}}
   if(!document.querySelector('#navi a')){let n=id('navi');if(n&&typeof navi==='function'){let old=window.W;window.W=s=>n.insertAdjacentHTML('beforeend',s);try{navi()}catch(e){}window.W=old}}
   setupServiceControls();
   if(!pro){const ribbon=id('demo-ribbon');if(ribbon&&window.FT_DEMO_PAGE!=='admin-access.html'){const a=document.createElement('a');a.href='admin-access.html';a.textContent='Change theme';ribbon.insertBefore(a,id('demo-reset'));}}
