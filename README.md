@@ -1,6 +1,6 @@
 # FreshTomato Pro V6 – Virtual Demo | Italian63
 
-**Custom Interactive GUI – Revision R21**
+**Custom Interactive GUI – Revision R30**
 
 ## Live Demo
 
@@ -19,6 +19,8 @@ An interactive virtual demonstration of the customized FreshTomato Pro V6 graphi
 - Ethernet port status visualization
 - Simulated Reboot, Halt and Logout
 - Simulated System Logs
+- Simulated service status and native Start/Stop controls
+- Animated network traffic and service indicators
 
 ## Simulation Notice
 
