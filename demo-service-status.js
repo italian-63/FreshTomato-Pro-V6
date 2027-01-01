@@ -1,4 +1,4 @@
-/* Italian63 — Pro V6 R29. Demo UI only: read simulated state, open native pages,
+/* Italian63 — Pro V6 R32. Demo UI only: read simulated state in passive indicators,
    and suspend offscreen CSS traffic animation. No network or configuration writes. */
 (function(root,factory){
  'use strict';
@@ -50,9 +50,9 @@
     panel=el('section');panel.id='ft-service-status';panel.setAttribute('aria-label','Service Status');
     const heading=el('div','ft-svc-heading');
     heading.append(el('span','','Service Status'),el('span','ft-svc-sim','Simulated'));
-    const grid=el('div','ft-svc-grid');
-    for(const [key,name,dest,href] of services){
-     const a=el('a','ft-svc-row');a.id='ft-r28-svc-'+key;a.href=href;a.title=dest;
+    const grid=el('div','ft-svc-grid');grid.setAttribute('role','list');
+    for(const [key,name,dest] of services){
+     const a=el('div','ft-svc-row');a.setAttribute('role','listitem');a.id='ft-r28-svc-'+key;a.title=dest;
      const dot=el('span','ft-svc-dot');dot.setAttribute('aria-hidden','true');
      a.append(dot,el('span','ft-svc-name',name),el('span','ft-svc-state','–'));
      grid.appendChild(a);
