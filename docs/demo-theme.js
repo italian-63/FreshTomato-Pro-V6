@@ -24,7 +24,7 @@
   if(!pro)document.write('<link rel="stylesheet" href="demo-classic.css?v=21">');
  }
  function proScript(file){
-  if(pro&&['italian63.js?v=34','italian63-overview.js?v=34','italian63.js?v=20','italian63-overview.js?v=20','italian63-overview.js?v=22','italian63-overview.js?v=23','italian63-overview.js?v=24','italian63-overview.js?v=25','italian63-overview.js?v=26','italian63-overview.js?v=27','italian63-overview.js?v=31','italian63-overview.js?v=31h'].includes(file))
+  if(pro&&['italian63.js?v=35','italian63-overview.js?v=35','italian63.js?v=34','italian63-overview.js?v=34','italian63.js?v=20','italian63-overview.js?v=20','italian63-overview.js?v=22','italian63-overview.js?v=23','italian63-overview.js?v=24','italian63-overview.js?v=25','italian63-overview.js?v=26','italian63-overview.js?v=27','italian63-overview.js?v=31','italian63-overview.js?v=31h'].includes(file))
    document.write('<script src="'+file+'"><\/script>');
  }
  window.FTDemoTheme=Object.freeze({theme,pro,available,valid,save,proScript});
