@@ -667,3 +667,10 @@ body {box-sizing:border-box!important;min-width:0!important;max-width:none!impor
 #ft-control-center.r26-map #ft-pro-map-wiring :is(.ftp-map-wire-system,.ftp-map-wire-usb,.ftp-map-wire-network,.ftp-map-wire-device,.ftp-map-wire-tools,.ftp-map-wire-traffic,.ftp-map-wire-wifiSettings,.ftp-map-wire-vpnSettings){
  stroke:#a8bedf;stroke-width:1.55;stroke-dasharray:none!important;filter:none!important;opacity:.85;
 }
+
+/* R31H: Overview only — Dashboard | Basic Advanced | By: Italian63. */
+#navi.ftp-nav-ready.ftp-overview-compact::before{display:none!important;content:none!important;}
+#navi.ftp-nav-ready.ftp-overview-compact #ft-pro-mode-nav>.ftp-secondary-nav{display:none!important;}
+#navi.ftp-nav-ready.ftp-overview-compact #ft-pro-mode-nav>.ftp-primary-nav{flex:1 1 auto;min-width:0;order:1;}
+#navi.ftp-nav-ready.ftp-overview-compact #ft-pro-mode-nav>.ftp-mode-switch{order:1;flex:0 0 auto;align-self:center;gap:6px;border-left:0!important;padding:0!important;margin:0 5px 0 0!important;}
+#navi.ftp-nav-ready.ftp-overview-compact::after{order:1;flex:0 0 auto;margin-left:0!important;align-self:center;}
