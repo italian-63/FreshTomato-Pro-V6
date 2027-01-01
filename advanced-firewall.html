@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html data-ft-demo-page="advanced-firewall.html" lang="en-GB">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' data:; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'self'; frame-src 'self'; font-src 'self' data:">
+<meta http-equiv="content-type" content="text/html;charset=utf-8">
+<meta name="robots" content="noindex,nofollow">
+<title>[FreshTomato] Advanced: Firewall</title>
+<link rel="stylesheet" type="text/css" href="tomato.css?r=e487fad">
+<script src="demo-data.js?v=21"></script><script src="demo-theme.js?v=34" data-pro-style="italian63.css" data-demo-style="1"></script>
+<script src="tomato.js?v=10"></script>
+<script src="demo-bridge.js?v=21"></script><script>window.FTDemoTheme.proScript("italian63.js?v=34");</script>
+<script>
+/* fictional NVRAM supplied by demo-data.js */
+var cprefix = 'advanced_firewall';
+function verifyFields(focused, quiet) {
+E('_f_icmp_limit').disabled = !E('_f_icmp').checked;
+E('_f_icmp_limit_icmp').disabled = (!E('_f_icmp').checked || !E('_f_icmp_limit').checked);
+var enable_mcast = E('_f_multicast').checked;
+var mcast_lan_selected = 0;
+for (var i = 0; i <= MAX_BRIDGE_ID; ++i) {
+var p = i ? i : '';
+var field = E('_f_multicast_lan'+p);
+var ifname = nvram['lan'+p+'_ifname'];
+field.disabled = (!enable_mcast || !ifname);
+if (!ifname)
+field.checked = 0;
+else if (field.checked)
+mcast_lan_selected = 1;
+}
+E('_f_multicast_quickleave').disabled = !enable_mcast;
+var mcast_custom_enable = 0;
+E('_multicast_custom').disabled = (!enable_mcast || mcast_lan_selected);
+if (!E('_multicast_custom').disabled) {
+if (v_length('_multicast_custom', 1, 50, 2048))
+mcast_custom_enable = 1;
+else
+mcast_custom_enable = 0;
+}
+else
+ferror.clear('_multicast_custom');
+if (enable_mcast && !mcast_lan_selected && !mcast_custom_enable) {
+ferror.set('_f_multicast', 'IGMP proxy must be enabled in at least one LAN bridge OR you have to use custom configuration', quiet);
+return 0;
+}
+else if (enable_mcast && mcast_custom_enable && !v_length('_multicast_custom', quiet, 0, 2048))
+return 0;
+else
+ferror.clear('_f_multicast');
+var enable_udpxy = E('_f_udpxy_enable').checked;
+var udpxy_lan_count = 0;
+for (var i = 0; i <= MAX_BRIDGE_ID; ++i) {
+var p = i ? i : '';
+var field = E('_f_udpxy_lan'+p);
+var ifname = nvram['lan'+p+'_ifname'];
+field.disabled = (!enable_udpxy || !ifname);
+if (!ifname)
+field.checked = 0;
+else if (field.checked)
+++udpxy_lan_count;
+}
+E('_f_udpxy_stats').disabled = !enable_udpxy;
+E('_f_udpxy_clients').disabled = !enable_udpxy;
+E('_f_udpxy_port').disabled = !enable_udpxy;
+E('_f_udpxy_wanface').disabled = !enable_udpxy;
+if (enable_udpxy && (udpxy_lan_count > 1)) {
+ferror.set('_f_udpxy_enable', 'Udpxy: please select only one LAN interface or none (see notes)', quiet);
+return 0;
+}
+else
+ferror.clear('_f_udpxy_enable');
+return 1;
+}
+function save() {
+if (!verifyFields(null, 0))
+return;
+var fom = E('t_fom');
+fom.block_wan.value = fom._f_icmp.checked ? 0 : 1;
+fom.block_wan_limit.value = fom._f_icmp_limit.checked? 1 : 0;
+fom.block_wan_limit_icmp.value = fom._f_icmp_limit_icmp.value;
+fom.ne_syncookies.value = fom._f_syncookies.checked ? 1 : 0;
+fom.DSCP_fix_enable.value = fom._f_DSCP_fix_enable.checked ? 1 : 0;
+fom.multicast_pass.value = fom._f_multicast.checked ? 1 : 0;
+fom.multicast_quickleave.value = fom._f_multicast_quickleave.checked ? 1 : 0;
+fom.udpxy_enable.value = fom._f_udpxy_enable.checked ? 1 : 0;
+fom.udpxy_stats.value = fom._f_udpxy_stats.checked ? 1 : 0;
+fom.udpxy_clients.value = fom._f_udpxy_clients.value;
+fom.udpxy_port.value = fom._f_udpxy_port.value;
+fom.udpxy_wanface.value = fom._f_udpxy_wanface.value;
+for (var i = 0; i <= MAX_BRIDGE_ID; ++i) {
+var p = i ? i : '';
+fom['multicast_lan'+p].value = fom['_f_multicast_lan'+p].checked ? 1 : 0;
+fom['udpxy_lan'+p].value = fom['_f_udpxy_lan'+p].checked ? 1 : 0;
+}
+fom.emf_enable.value = fom._f_emf.checked ? 1 : 0;
+if (fom.emf_enable.value != nvram.emf_enable)
+fom._service.value = '*';
+fom.force_igmpv2.value = fom._f_force_igmpv2.checked ? 1 : 0;
+fom.wan_dhcp_pass.value = fom._f_wan_dhcp_pass.checked ? 1 : 0;
+fom.fw_blackhole.value = fom._f_fw_blackhole.checked ? 1 : 0;
+fom.tcp_clamp_disable.value = fom._f_tcp_clamp_disable.checked ? 0 : 1;
+form.submit(fom, 1);
+}
+function init() {
+restoreVisibility(cprefix, 'notes');
+eventHandler();
+}
+</script>
+</head>
+<body onload="init()">
+<form id="t_fom" method="post" action="tomato.cgi">
+<table id="container">
+<tr><td colspan="2" id="header">
+<div class="title"><a href="status-overview.html">FreshTomato</a></div>
+<div class="version">Version 2026.6 on NETGEAR R7000<span class="blinking bl2"><script>var anonupdate={"update": "no"}; anon_update()</script>&nbsp;</span></div>
+</td></tr>
+<tr id="body"><td id="navi"><script>navi()</script></td>
+<td id="content">
+<div id="ident">FreshTomato | <script>wikiLink();</script></div>
+<input type="hidden" name="_nextpage" value="advanced-firewall.html">
+<input type="hidden" name="_service" value="firewall-restart">
+<input type="hidden" name="block_wan">
+<input type="hidden" name="block_wan_limit">
+<input type="hidden" name="block_wan_limit_icmp">
+<input type="hidden" name="ne_syncookies">
+<input type="hidden" name="DSCP_fix_enable">
+<input type="hidden" name="multicast_pass">
+<input type="hidden" name="multicast_quickleave">
+<input type="hidden" name="udpxy_enable">
+<input type="hidden" name="udpxy_stats">
+<input type="hidden" name="udpxy_clients">
+<input type="hidden" name="udpxy_port">
+<input type="hidden" name="udpxy_wanface">
+<script>
+for (var i = 0; i <= MAX_BRIDGE_ID; ++i) {
+var p = i ? i : '';
+W('<input type="hidden" name="multicast_lan'+p+'">');
+W('<input type="hidden" name="udpxy_lan'+p+'">');
+}
+</script>
+<input type="hidden" name="emf_enable">
+<input type="hidden" name="force_igmpv2">
+<input type="hidden" name="wan_dhcp_pass">
+<input type="hidden" name="fw_blackhole">
+<input type="hidden" name="tcp_clamp_disable">
+<div class="section-title">Firewall</div>
+<div class="section">
+<script>
+createFieldTable('', [
+{ title: 'WAN interfaces respond to Ping and Traceroute', name: 'f_icmp', type: 'checkbox', value: nvram.block_wan == '0' },
+{ title: 'Limit communication to', indent: 2, multi: [
+{ name: 'f_icmp_limit', type: 'checkbox', value: nvram.block_wan_limit != '0' },
+{ name: 'f_icmp_limit_icmp', type: 'text', maxlen: 3, size: 3, prefix: ' &nbsp;', suffix: ' &nbsp;<small>request per second<\/small>', value: fixInt(nvram.block_wan_limit_icmp || 1, 1, 300, 5) } ] },
+null,
+{ title: 'Enable TCP SYN cookies', name: 'f_syncookies', type: 'checkbox', value: nvram.ne_syncookies != '0' },
+{ title: 'Enable DSCP Fix', name: 'f_DSCP_fix_enable', type: 'checkbox', value: nvram.DSCP_fix_enable != '0', suffix: ' &nbsp;<small>fixes Comcast incorrect DSCP<\/small>' },
+null,
+{ title: 'Allow DHCP spoofing', name: 'f_wan_dhcp_pass', type: 'checkbox', value: nvram.wan_dhcp_pass == 1 },
+{ title: 'Smart MTU black hole detection', name: 'f_fw_blackhole', type: 'checkbox', value: nvram.fw_blackhole == 1 },
+null,
+{ title: 'TCP MSS Clamping', name: 'f_tcp_clamp_disable', type: 'checkbox', value: nvram.tcp_clamp_disable != '1' },
+null,
+{ title: 'Bridge Gateway Isolation', name: 'fw_strict_input', type: 'select', options: [[0,'Disabled'],[1,'Enabled']], value: nvram.fw_strict_input, suffix: ' &nbsp;<small>Blocks devices from accessing gateway IPs on other bridges<\/small>' }
+]);
+</script>
+</div>
+<div class="section-title">NAT</div>
+<div class="section">
+<script>
+createFieldTable('', [
+{ title: 'NAT loopback', name: 'nf_loopback', type: 'select', options: [[0,'All'],[1,'Forwarded Only'],[2,'Disabled']], value: fixInt(nvram.nf_loopback, 0, 2, 1) },
+{ title: 'NAT target', name: 'ne_snat', type: 'select', options: [[0,'MASQUERADE'],[1,'SNAT']], value: nvram.ne_snat }
+]);
+</script>
+</div>
+<div class="section-title">Multicast</div>
+<div class="section">
+<script>
+var fields = [];
+fields.push({ title: 'Enable IGMP proxy', name: 'f_multicast', type: 'checkbox', value: nvram.multicast_pass == '1' });
+for (var i = 0; i <= MAX_BRIDGE_ID; ++i) {
+var p = i ? i : '';
+fields.push({ title: 'LAN'+i, indent: 2, name: 'f_multicast_lan'+p, type: 'checkbox', value: (nvram['multicast_lan'+p] == '1') });
+}
+fields.push(
+{ title: 'Enable quickleave', indent: 2, name: 'f_multicast_quickleave', type: 'checkbox', value: (nvram.multicast_quickleave == '1') },
+{ title: '<a href="https://github.com/pali/igmpproxy" class="new_window">IGMP proxy<\/a><br>Custom configuration', name: 'multicast_custom', type: 'textarea', value: nvram.multicast_custom },
+null,
+{ title: 'Enable Udpxy', name: 'f_udpxy_enable', type: 'checkbox', value: (nvram.udpxy_enable == '1') },
+{ title: 'Upstream interface', indent: 2, name: 'f_udpxy_wanface', type: 'text', maxlen: 8, size: 8, value: nvram.udpxy_wanface, suffix: ' &nbsp;<small>leave empty for default<\/small>' }
+);
+for (var i = 0; i <= MAX_BRIDGE_ID; ++i) {
+var p = i ? i : '';
+fields.push({ title: 'LAN'+i, indent: 2, name: 'f_udpxy_lan'+p, type: 'checkbox', value: (nvram['udpxy_lan'+p] == '1') });
+}
+fields.push(
+{ title: 'Enable client statistics', indent: 2, name: 'f_udpxy_stats', type: 'checkbox', value: (nvram.udpxy_stats == '1') },
+{ title: 'Max clients', indent: 2, name: 'f_udpxy_clients', type: 'text', maxlen: 4, size: 6, value: fixInt(nvram.udpxy_clients || 3, 1, 5000, 3) },
+{ title: 'Udpxy port', indent: 2, name: 'f_udpxy_port', type: 'text', maxlen: 5, size: 7, value: fixPort(nvram.udpxy_port, 4022) },
+null
+);
+fields.push({ title: 'Efficient Multicast Forwarding (IGMP Snooping)', name: 'f_emf', type: 'checkbox', value: nvram.emf_enable != '0', suffix: ' &nbsp;<small>Please refer to the wiki<\/small>' });
+fields.push({ title: 'Force IGMPv2', name: 'f_force_igmpv2', type: 'checkbox', value: nvram.force_igmpv2 != '0' });
+createFieldTable('', fields);
+</script>
+</div>
+<script>writeToggleSectionTitle('Notes', 'notes');</script>
+<div class="section" id="sesdiv_notes" style="display:none">
+<i>Firewall:</i><br>
+<ul>
+<li><b>Allow DHCP spoofing</b> - Accept/process packets from DHCP servers whose IP is different from the one advertised within the DHCP messages. This is often categorized as an attack (DHCP spoofing) but could be a genuine scenario in some rare cases. Enabling the option lowers the security level.</li>
+<li><b>Smart MTU black hole detection</b> - Read more <a href="https://blog.cloudflare.com/path-mtu-discovery-in-practice/" class="new_window">HERE</a>.</li>
+</ul>
+<i>IGMP proxy:</i><br>
+<ul>
+<li><b>LANx</b> - Add the corresponding brx interface to igmp.conf (Ex.: phyint br0 downstream ratelimit 0 threshold 1).</li>
+<li><b>Enable quickleave</b> - Send a Leave IGMP message upstream as soon as it receives a Leave message for any downstream interface.</li>
+<li><b>Custom configuration</b> - Use custom config for IGMP proxy instead of tomato default config. You must define one (or more) upstream interface(s) and one or more downstream interfaces. Refer to the <a href="https://github.com/pali/igmpproxy/blob/master/igmpproxy.conf" class="new_window">IGMP proxy example configuration</a> and <a href="https://github.com/pali/igmpproxy/commit/b55e0125c79fc9dbc95c6d6ab1121570f0c6f80f" class="new_window">IGMP proxy commit b55e0125c79fc9d</a> for details.</li>
+<li><b>Note</b> - You can use your own custom config file (/etc/igmp.alt).</li>
+<li><b>Other hints</b> - For error messages please check the <a href="status-log.html">log file</a>.</li>
+<li><b>Hidden settings (only optional)</b> - To define sources for multicasting and IGMP data you can use NVRAM variable <b>multicast_altnet_1</b>, <b>multicast_altnet_2</b> and <b>multicast_altnet_3</b> without using a (complete) custom configuration. Format: a.b.c.d/n (Example: 10.0.0.0/16).</li>
+</ul>
+<i>Udpxy:</i><br>
+<ul>
+<li><b>Upstream interface</b> - As one use case for it is to access IPTV which is often delivered via multicast by the ISP but outside of the (PPPoE,etc) session.</li>
+<li><b>LANx</b> - Select one corresponding brx interface to listen on.</li>
+<li><b>Status</b> - To display udpxy status, please go to http://lanaddress:port/status/.</li>
+<li><b>Other hints</b> - If Udpxy is enabled and no interface is selected default address (0.0.0.0) will be used.</li>
+</ul>
+</div>
+<script>writeFooter();</script>
+</td></tr>
+</table>
+</form>
+<script>insOvl();verifyFields(null, true);</script>
+<script src="demo-nav-data.js?v=10"></script><script src="demo-finish.js?v=34"></script></body>
+</html>

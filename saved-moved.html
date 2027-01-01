@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html data-ft-demo-page="saved-moved.html" lang="en-GB">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' data:; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'self'; frame-src 'self'; font-src 'self' data:">
+<meta http-equiv="content-type" content="text/html;charset=utf-8">
+<meta name="robots" content="noindex,nofollow">
+<title>[FreshTomato] Restarting...</title>
+<link rel="stylesheet" type="text/css" href="tomato.css?r=e487fad">
+<script src="demo-data.js?v=21"></script><script src="demo-theme.js?v=34" data-pro-style="italian63.css" data-demo-style="1"></script>
+<script src="tomato.js?v=10"></script>
+<script src="demo-bridge.js?v=21"></script><script>window.FTDemoTheme.proScript("italian63.js?v=34");</script>
+<script>
+/* fictional NVRAM supplied by demo-data.js */
+var wait = 30;
+function tick() {
+var e = E('continue');
+if (e.value == 'Continue')
+return;
+e.value = wait--;
+if (wait < 0) {
+e.style = 'cursor:pointer';
+e.disabled = 0;
+e.value = 'Continue';
+return;
+}
+if (wait == 20) {
+e.style = 'cursor:pointer';
+e.disabled = 0;
+}
+setTimeout(tick, 1000);
+}
+function go() {
+var ip;
+if (nvram.dhcp_moveip == 0)
+ip = nvram.lan_ipaddr;
+else
+ip = '192.168.1.1';
+window.location = window.location.protocol+'//'+ip+'/';
+}
+function init() {
+var txt = 'The router\'s new IP address is ';
+var e = E('msg1');
+if (nvram.dhcp_moveip == 0)
+txt += nvram.lan_ipaddr+'. You may need to release then renew your computer\'s DHCP lease before continuing.';
+else if (nvram.dhcp_moveip == 1)
+txt += '192.168.1.1 (nvram default).';
+else
+txt += '192.168.1.1 (default) while waiting for DHCP Server Infos. IP address will change to a.b.c.d (obtained IP via DHCP).'
+e.innerHTML = txt;
+e.style = 'display:inline-block';
+tick();
+}
+</script>
+</head>
+<body onload="init()">
+<div class="tomato-grid container-div rboot">
+<div class="wrapper1">
+<div class="wrapper2">
+<div class="info-centered">
+<form>
+<div id="msg1"></div>
+<div id="but" style="display:inline-block">
+Please wait while the router restarts... &nbsp;
+<input type="button" value="" id="continue" onclick="go()" disabled="disabled">
+</div>
+</form>
+</div>
+</div>
+</div>
+</div>
+<script src="demo-nav-data.js?v=10"></script><script src="demo-finish.js?v=34"></script></body>
+</html>

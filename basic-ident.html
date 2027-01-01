@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html data-ft-demo-page="basic-ident.html" lang="en-GB">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' data:; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'self'; frame-src 'self'; font-src 'self' data:">
+<meta http-equiv="content-type" content="text/html;charset=utf-8">
+<meta name="robots" content="noindex,nofollow">
+<title>[FreshTomato] Basic: Identification</title>
+<link rel="stylesheet" type="text/css" href="tomato.css?r=e487fad">
+<script src="demo-data.js?v=21"></script><script src="demo-theme.js?v=34" data-pro-style="italian63.css" data-demo-style="1"></script>
+<script src="tomato.js?v=10"></script>
+<script src="demo-bridge.js?v=21"></script><script>window.FTDemoTheme.proScript("italian63.js?v=34");</script>
+<script>
+/* fictional NVRAM supplied by demo-data.js */
+function verifyFields(focused, quiet) {
+if (!v_hostname('_wan_hostname', quiet)) return 0;
+if (!v_domain('_wan_domain', quiet)) return 0;
+return v_length('_router_name', quiet, 1) && v_length('_wan_hostname', quiet, 0) && v_length('_wan_domain', quiet, 0);
+}
+function save() {
+if (!verifyFields(null, false)) return;
+form.submit('t_fom', 1);
+}
+</script>
+</head>
+<body>
+<form id="t_fom" method="post" action="tomato.cgi">
+<table id="container">
+<tr><td colspan="2" id="header">
+<div class="title"><a href="status-overview.html">FreshTomato</a></div>
+<div class="version">Version 2026.6 on NETGEAR R7000<span class="blinking bl2"><script>var anonupdate={"update": "no"}; anon_update()</script>&nbsp;</span></div>
+</td></tr>
+<tr id="body"><td id="navi"><script>navi()</script></td>
+<td id="content">
+<div id="ident">FreshTomato | <script>wikiLink();</script></div>
+<input type="hidden" name="_nextpage" value="basic.html">
+<input type="hidden" name="_service" value="*">
+<div class="section-title">Router Identification</div>
+<div class="section">
+<script>
+createFieldTable('', [
+{ title: 'Router Name', name: 'router_name', type: 'text', maxlen: 32, size: 34, suffix: '&nbsp; <small>Locally significant only, it doesn\'t affect the router operation/name-resolution<\/small>', value: nvram.router_name },
+{ title: 'Hostname', name: 'wan_hostname', type: 'text', maxlen: 63, size: 34, value: nvram.wan_hostname },
+{ title: 'Domain Name', name: 'wan_domain', type: 'text', maxlen: 32, size: 34, value: nvram.wan_domain }
+]);
+</script>
+</div>
+<script>writeFooter();</script>
+</td></tr>
+</table>
+</form>
+<script>insOvl();verifyFields(null, true);</script>
+<script src="demo-nav-data.js?v=10"></script><script src="demo-finish.js?v=34"></script></body>
+</html>

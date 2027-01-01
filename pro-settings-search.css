@@ -1,0 +1,24 @@
+/* Scoped to search; no modifications to dashboard, navigation or native forms. */
+#ft-pro-settings-search .ftps-results{display:flex;flex-direction:column;gap:6px;max-height:56vh;overflow:auto}
+#ft-pro-settings-search .ftps-result{border-bottom:1px solid var(--ftp-border,#77858c);padding:4px 0}
+#ft-pro-settings-search .ftp-page-link{display:flex;flex-direction:column;gap:3px;padding:8px 10px;text-decoration:none}
+#ft-pro-settings-search .ftps-alternative{display:flex;flex-direction:column;gap:2px;margin:2px 6px 4px 16px;padding:5px 8px;color:inherit;text-decoration:underline;text-underline-offset:2px}
+#ft-pro-settings-search a:hover,#ft-pro-settings-search a:focus-visible{background:var(--ftp-panel2,#465863)}
+#ft-pro-settings-search small{font-size:11px;opacity:.85}
+.ftps-highlight,.ftps-highlight>td{outline:2px solid #e8ad36!important;outline-offset:-2px;background-color:rgba(255,221,101,.18)!important}
+.ftps-note{margin:7px 0 12px;padding:8px;border:1px solid #e8ad36;border-left-width:4px;font-size:12px}
+/* Native themes: an ordinary native-styled input, without replacing the header. */
+#header.ftps-native-header{position:relative}
+#header #ftps-native-launch{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap;z-index:2;cursor:pointer}
+#header #ftps-native-launch:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+@media(max-width:650px){#header #ftps-native-launch{position:static;transform:none;margin:8px 0 0}}
+#ft-pro-settings-search.ftps-classic{box-sizing:border-box;width:min(560px,calc(100vw - 20px));max-height:85vh;margin:auto;padding:16px;border:1px solid currentColor;border-radius:7px;background:var(--ftps-bg,#eee);color:var(--ftps-fg,#222);font:14px/1.45 Arial,sans-serif;box-shadow:0 10px 40px #0006;overflow:auto;z-index:9999}
+#ft-pro-settings-search.ftps-classic::backdrop{background:#0007}
+#ft-pro-settings-search.ftps-classic .ftp-dialog-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:12px}
+#ft-pro-settings-search.ftps-classic .ftp-close{background:transparent;color:inherit;padding:5px 10px;border:1px solid currentColor;border-radius:4px;cursor:pointer}
+#ft-pro-settings-search.ftps-classic .ftp-label{display:block;font-weight:bold;margin:0 0 6px}
+#ft-pro-settings-search.ftps-classic #ftps-query{box-sizing:border-box;width:100%;height:auto;min-height:36px;font:inherit;color:inherit;background:transparent;padding:8px;border:1px solid currentColor;border-radius:4px}
+#ft-pro-settings-search.ftps-classic .ftp-help{margin:8px 0;font-size:12px;opacity:.8}
+#ft-pro-settings-search.ftps-classic .ftps-result{border-bottom-color:color-mix(in srgb,currentColor 25%,transparent)}
+#ft-pro-settings-search.ftps-classic .ftp-page-link,#ft-pro-settings-search.ftps-classic .ftps-alternative{color:inherit;background:transparent}
+#ft-pro-settings-search.ftps-classic a:hover,#ft-pro-settings-search.ftps-classic a:focus-visible{color:inherit;background:color-mix(in srgb,currentColor 12%,transparent);outline:1px solid currentColor}
